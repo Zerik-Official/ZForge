@@ -9,6 +9,7 @@ export interface NotificationSettings {
   trades: boolean;
   duels: boolean;
   battlegrounds: boolean;
+  ready_checks: boolean;
 }
 
 export type NotificationKind = Exclude<keyof NotificationSettings, "enabled" | "only_when_unfocused">;
@@ -30,11 +31,15 @@ export interface NotificationStrings {
   duel: NotificationText;
   battleground: NotificationText;
   arena: NotificationText;
+  readyCheck: NotificationText;
+  readyCheckExpiring: NotificationText;
   roles: Record<string, string>;
   accept: string;
   decline: string;
   enter: string;
   leaveQueue: string;
+  ready: string;
+  notReady: string;
   reply: string;
   replyPlaceholder: string;
   authCode: NotificationText;
