@@ -98,3 +98,18 @@ jobs:
             exit 1
           }
           gh release edit $tag --draft=false --latest
+
+      - name: Add the notes to the updater manifest
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # tauri-action leaves the notes of latest.json empty: the updater shows the English
+          # notes when the launcher cannot read the ones in its language.
+          $tag = "${{ github.ref_name }}"
+          New-Item -ItemType Directory -Force -Path updater | Out-Null
+          gh release download $tag --repo "${{ github.repository }}" --pattern latest.json --dir updater --clobber
+          $manifest = Get-Content updater/latest.json -Raw -Encoding UTF8 | ConvertFrom-Json
+          $manifest.notes = (Get-Content "docs/releases/en/$tag.md" -Raw -Encoding UTF8).Trim()
+          $manifest | ConvertTo-Json -Depth 10 | Set-Content updater/latest.json -Encoding UTF8
+          gh release upload $tag updater/latest.json --repo "${{ github.repository }}" --clobber

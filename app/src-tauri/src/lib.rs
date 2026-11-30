@@ -185,6 +185,7 @@ pub fn run() -> tauri::Result<()> {
             commands::presence::get_presence_assets,
             commands::tray::set_tray_strings,
             commands::updater::install_update,
+            commands::updater::get_update_notes,
             commands::notifications::set_notification_strings,
             commands::settings::get_settings_schema,
             commands::settings::list_settings_versions,

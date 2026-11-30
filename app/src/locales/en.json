@@ -1105,6 +1105,7 @@
     "title": "ZForge {version} is available",
     "subtitle": "You have version {current}.",
     "noNotes": "This version has no notes.",
+    "loadingNotes": "Reading the notes…",
     "downloading": "Downloading the update…",
     "install": "Update and restart",
     "installing": "Updating…",
