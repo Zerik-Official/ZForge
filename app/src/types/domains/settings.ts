@@ -27,10 +27,15 @@ export interface AppConfig {
   addon_audit: boolean;
   /** Detail of the boot animation with the built-in theme. */
   boot_quality: BootQualitySetting;
+  /** Which boot screen is shown: the rune ring or the 3D rune monolith. */
+  boot_style: BootStyle;
 }
 
 /** Detail of the boot animation; `off` shows the rune ring. */
 export type BootQualitySetting = "off" | "low" | "medium" | "high";
+
+/** Boot screen: `standard` is the rune ring, `monolith` the 3D rune monolith. */
+export type BootStyle = "standard" | "monolith";
 
 /** How the launcher appears when Windows starts it at sign-in. */
 export type AutostartMode = "window" | "tray";
