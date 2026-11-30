@@ -6,7 +6,7 @@
 
 use std::process::Child;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::time::Duration;
 
 use serde::Serialize;
@@ -19,7 +19,9 @@ use crate::error::{AppError, AppResult};
 use crate::services::credentials::Password;
 use crate::services::sdk::api::{SdkApi, SdkCharacter};
 use crate::services::sdk::auth::SessionToken;
-use crate::services::sdk::events::{ClientScreen, EventStream, LoadingBackground, SdkEvent};
+use crate::services::sdk::events::{
+    AuthChallenge, AuthCodeKind, ClientScreen, EventStream, LoadingBackground, SdkEvent,
+};
 use crate::services::sdk::rpc::RpcClient;
 use crate::services::sdk::social::SocialEvent;
 
@@ -359,6 +361,8 @@ enum FollowUp {
     Refresh,
     /// Ask the SDK which screen is shown.
     SyncScreen,
+    /// Show the game window, which may have been started hidden.
+    ShowWindow,
 }
 
 /// Everything known about the current session.
@@ -399,6 +403,8 @@ pub struct SessionSnapshot {
     pub last_error: Option<String>,
     /// Why the automatic login or entering the world failed, while the game runs.
     pub login_error: Option<String>,
+    /// Code the login server asks for, while its dialog is open (SDK 2.4.1+).
+    pub auth_challenge: Option<AuthChallenge>,
 }
 
 impl SessionSnapshot {
@@ -433,11 +439,15 @@ impl SessionSnapshot {
                     _ => SessionPhase::CharacterSelect,
                 };
                 self.before_realm_list = None;
+                if screen != ClientScreen::Login {
+                    self.auth_challenge = None;
+                }
                 self.clear_loading();
                 self.clear_world();
                 FollowUp::None
             }
             ClientScreen::World => {
+                self.auth_challenge = None;
                 // The loading screen stays until the first read that knows the zone, so
                 // Rich Presence keeps its image instead of falling back to the continent.
                 self.phase = SessionPhase::InWorld;
@@ -480,6 +490,19 @@ impl SessionSnapshot {
                 }
             }
             SdkEvent::RealmList(_) => FollowUp::None,
+            SdkEvent::AuthChallenge(challenge) => {
+                self.auth_challenge = Some(*challenge);
+                // A matrix can only be answered in the game, so a hidden window is shown.
+                if challenge.kind == AuthCodeKind::Matrix {
+                    FollowUp::ShowWindow
+                } else {
+                    FollowUp::None
+                }
+            }
+            SdkEvent::AuthChallengeClosed => {
+                self.auth_challenge = None;
+                FollowUp::None
+            }
             SdkEvent::LoadingFinished => self.enter_screen(ClientScreen::World),
             SdkEvent::LoadingStarted { map_id, background } => {
                 self.phase = SessionPhase::Loading;
@@ -563,6 +586,8 @@ pub struct GameSession {
     auto_login: Mutex<Option<AutoLogin>>,
     /// Reads made since the last loading screen without the zone of the character.
     area_waits: AtomicU8,
+    /// The installed SDK lets the launcher answer login codes (SDK 2.4.1+).
+    login_codes: AtomicBool,
 }
 
 impl Default for GameSession {
@@ -582,6 +607,7 @@ impl GameSession {
             game_pid: Mutex::new(None),
             auto_login: Mutex::new(None),
             area_waits: AtomicU8::new(0),
+            login_codes: AtomicBool::new(false),
         }
     }
 
@@ -608,6 +634,12 @@ impl GameSession {
             .lock()
             .ok()
             .and_then(|mut guard| guard.take())
+    }
+
+    /// Let the next SDK session report login codes to answer from the launcher;
+    /// older SDKs only accept them typed in the game.
+    pub fn set_login_codes(&self, enabled: bool) {
+        self.login_codes.store(enabled, Ordering::Relaxed);
     }
 
     /// Receive social, trade, duel and queue events (SDK 2.1+).
@@ -770,6 +802,8 @@ impl GameSession {
                     Ok(Some(SdkEvent::Social(social))) => {
                         let _ = self.social.send(social);
                     }
+                    Ok(Some(SdkEvent::AuthChallenge(_) | SdkEvent::AuthChallengeClosed))
+                        if !self.login_codes.load(Ordering::Relaxed) => {}
                     Ok(Some(event)) => {
                         stalls.observe(&event, Instant::now());
                         if matches!(event, SdkEvent::LoadingStarted { .. }) {
@@ -898,6 +932,12 @@ impl GameSession {
             FollowUp::None => false,
             FollowUp::Refresh => self.refresh(api).await,
             FollowUp::SyncScreen => self.sync_screen(api).await,
+            FollowUp::ShowWindow => {
+                if let Err(error) = api.show_window().await {
+                    tracing::warn!(%error, "Could not show the game window for the security matrix");
+                }
+                false
+            }
         }
     }
 
