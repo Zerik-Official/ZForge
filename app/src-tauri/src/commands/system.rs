@@ -32,3 +32,12 @@ pub async fn get_build_info<R: Runtime>(app: AppHandle<R>) -> AppResult<BuildInf
         REPOSITORY_URL,
     ))
 }
+
+/// License of the launcher, the `LICENSE` file at the root of the repository.
+const LAUNCHER_LICENSE: &str = include_str!("../../../../LICENSE");
+
+/// The launcher license text (Apache License 2.0).
+#[tauri::command]
+pub async fn get_launcher_license() -> AppResult<String> {
+    Ok(LAUNCHER_LICENSE.to_owned())
+}

@@ -6,7 +6,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { t, useLocale } from "@/locales/i18n";
 import { api, errorCode, isApiError, themesApi } from "@/services/api";
 import { useThemeStore } from "@/store/themeStore";
-import type { BootQualitySetting } from "@/types/domains/settings";
+import type { BootQualitySetting, BootStyle } from "@/types/domains/settings";
 import { BUILT_IN_THEME, type ThemeError, type ThemeSummary } from "@/types/domains/theme";
 import { toDisplaySrc } from "@/utils/asset";
 import { ThemeDetailsModal } from "../components/ThemeDetailsModal";
@@ -34,6 +34,7 @@ export function AppearanceTab() {
   const [themes, setThemes] = useState<ThemeSummary[] | null>(null);
   const [activeId, setActiveId] = useState<string>(BUILT_IN_THEME);
   const [bootQuality, setBootQuality] = useState<BootQualitySetting>("medium");
+  const [bootStyle, setBootStyle] = useState<BootStyle>("standard");
   const [deleting, setDeleting] = useState<ThemeSummary | null>(null);
   const [viewing, setViewing] = useState<ThemeSummary | null>(null);
   const [busy, setBusy] = useState(false);
@@ -56,7 +57,8 @@ export function AppearanceTab() {
         if (cancelled) return;
         setThemes(list);
         setActiveId(config.theme || BUILT_IN_THEME);
-        setBootQuality(config.boot_quality ?? "medium");
+        setBootQuality(config.boot_quality === "off" ? "medium" : (config.boot_quality ?? "medium"));
+        setBootStyle(config.boot_quality === "off" ? "standard" : (config.boot_style ?? "standard"));
       })
       .catch((e: unknown) => {
         if (!cancelled) setError(t(`common.errors.codes.${errorCode(e)}`));
@@ -124,7 +126,28 @@ export function AppearanceTab() {
     return <PageState error={error} />;
   }
 
-  const bootQualityOptions: SelectOption[] = (["high", "medium", "low", "off"] as BootQualitySetting[]).map((value) => ({
+  const bootStyleOptions: SelectOption[] = (["standard", "monolith"] as BootStyle[]).map((value) => ({
+    value,
+    label: t(`launcher.settings.appearance.boot.styles.${value}`),
+  }));
+
+  async function saveBootStyle(value: BootStyle) {
+    const previous = bootStyle;
+    setBootStyle(value);
+    try {
+      const saved = await api.saveAppConfig(
+        value === "monolith" && bootQuality === "off" ? { boot_style: value, boot_quality: "medium" } : { boot_style: value },
+      );
+      setBootStyle(saved.boot_style);
+      setBootQuality(saved.boot_quality);
+      setError(null);
+    } catch (e) {
+      setBootStyle(previous);
+      setError(t(`common.errors.codes.${errorCode(e)}`));
+    }
+  }
+
+  const bootQualityOptions: SelectOption[] = (["high", "medium", "low"] as BootQualitySetting[]).map((value) => ({
     value,
     label: t(`launcher.settings.appearance.boot.levels.${value}`),
   }));
@@ -242,8 +265,17 @@ export function AppearanceTab() {
         })}
       </SettingsGroup>
 
-      {activeId === BUILT_IN_THEME ? (
-        <SettingsGroup title={t("launcher.settings.appearance.boot.title")}>
+      <SettingsGroup title={t("launcher.settings.appearance.boot.title")}>
+        <SettingsRow
+          label={t("launcher.settings.appearance.boot.style")}
+          description={t(`launcher.settings.appearance.boot.styleDescriptions.${bootStyle}`)}
+          control={
+            <div className="w-56">
+              <Select value={bootStyle} options={bootStyleOptions} onChange={(value) => void saveBootStyle(value as BootStyle)} />
+            </div>
+          }
+        />
+        {bootStyle === "monolith" && activeId === BUILT_IN_THEME ? (
           <SettingsRow
             label={t("launcher.settings.appearance.boot.quality")}
             description={t(`launcher.settings.appearance.boot.descriptions.${bootQuality}`)}
@@ -253,8 +285,8 @@ export function AppearanceTab() {
               </div>
             }
           />
-        </SettingsGroup>
-      ) : null}
+        ) : null}
+      </SettingsGroup>
 
       <p className="max-w-[72ch] text-[12.5px] leading-relaxed text-(--muted)">{t("launcher.settings.appearance.help")}</p>
       {error ? <span className="text-[12.5px] text-(--danger)">{error}</span> : null}

@@ -154,7 +154,11 @@
         "version": "Version",
         "versionDescription": "Launcher version and the commit it was built from. Hover the commit to see its date and click it to open it on GitHub.",
         "addonAudit": "Check addons on startup",
-        "addonAuditDescription": "On every boot, check the installed addons for .toc problems and code that can move your items or gold. When off, Addons shows no check warnings."
+        "addonAuditDescription": "On every boot, check the installed addons for .toc problems and code that can move your items or gold. When off, Addons shows no check warnings.",
+        "license": "License",
+        "licenseDescription": "ZForge is open source under the Apache License 2.0.",
+        "licenseTitle": "ZForge license",
+        "licenseIntro": "ZForge is free software: you can use, change and share it under the Apache License 2.0, keeping its notices."
       },
       "appearance": {
         "title": "Appearance",
@@ -215,6 +219,15 @@
             "medium": "3D monolith balanced for most computers.",
             "low": "3D monolith with less detail at 30 frames per second, for modest computers.",
             "off": "The rune ring instead of the 3D monolith, for computers without graphics acceleration."
+          },
+          "style": "Boot screen",
+          "styles": {
+            "standard": "Standard",
+            "monolith": "3D monolith"
+          },
+          "styleDescriptions": {
+            "standard": "The rune ring that fills with the boot. Light and works on any computer.",
+            "monolith": "A floating rune monolith in 3D whose runes light up with the boot. Needs graphics acceleration."
           }
         }
       },
@@ -589,7 +602,8 @@
             "title": "Made for another version",
             "description": "Its interface version differs from the game. It may still work with \"Load out of date AddOns\"."
           }
-        }
+        },
+        "summaryOne": "1 addon can move your items or gold without telling you"
       }
     },
     "window": {

@@ -7,6 +7,11 @@ export class SystemApi {
     return call("get_build_info");
   }
 
+  /** The launcher license text (Apache License 2.0). */
+  getLauncherLicense(): Promise<string> {
+    return call("get_launcher_license");
+  }
+
   /** Whether Windows starts the launcher at sign-in. */
   getAutostart(): Promise<boolean> {
     return call("get_autostart");
