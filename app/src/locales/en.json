@@ -399,7 +399,7 @@
       },
       "notifications": {
         "title": "Windows notifications",
-        "description": "Get a Windows notification when something happens in the game while you are doing something else. Invitations, summons, Dungeon Finder groups, trades, duels and battlegrounds can be answered from the notification itself.",
+        "description": "Get a Windows notification when something happens in the game while you are doing something else. Invitations, summons, Dungeon Finder groups, trades, duels, battlegrounds and ready checks can be answered from the notification itself.",
         "enable": "Show Windows notifications",
         "enableDescription": "Only while a game launched from ZForge with the SDK is running.",
         "onlyWhenUnfocused": "Only when the game is in the background",
@@ -1041,10 +1041,10 @@
     },
     "readyCheck": {
       "title": "Are you ready?",
-      "body": "{name} is checking who is ready. You have {seconds} s to answer."
+      "body": "{name} is checking who is ready. You have {seconds} s to answer."
     },
     "readyCheckExpiring": {
-      "title": "{seconds} s left to answer",
+      "title": "{seconds} s left to answer",
       "body": "{name} is still waiting for your answer, or you will show as away."
     },
     "authCode": {
