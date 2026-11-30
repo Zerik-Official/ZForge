@@ -18,6 +18,9 @@ pub const POWERSHELL_APP_ID: &str =
 /// Id of the toast text box in the activation inputs.
 const INPUT_ID: &str = "input";
 
+/// Group of the launcher toasts that can be removed by their tag.
+const TOAST_GROUP: &str = "zforge";
+
 /// A toast button.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ToastButton {
@@ -44,6 +47,8 @@ pub struct Toast {
     pub buttons: Vec<ToastButton>,
     /// Image shown in a circle beside the text, as a `file:///` address.
     pub image: Option<String>,
+    /// Tag to remove the toast later with [`remove`].
+    pub tag: Option<String>,
 }
 
 /// What the user did on a toast.
@@ -78,6 +83,10 @@ impl Toast {
             },
         );
         notification.Activated(&handler)?;
+        if let Some(tag) = &self.tag {
+            notification.SetTag(&HSTRING::from(tag.as_str()))?;
+            notification.SetGroup(&HSTRING::from(TOAST_GROUP))?;
+        }
         ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(app_id))?
             .Show(&notification)
     }
@@ -134,6 +143,19 @@ impl Toast {
     }
 }
 
+/// Remove a toast shown with a tag, from the screen and the notification center.
+///
+/// # Errors
+///
+/// Fails when Windows rejects the app id.
+pub fn remove(app_id: &str, tag: &str) -> windows::core::Result<()> {
+    ToastNotificationManager::History()?.RemoveGroupedTagWithId(
+        &HSTRING::from(tag),
+        &HSTRING::from(TOAST_GROUP),
+        &HSTRING::from(app_id),
+    )
+}
+
 fn set(element: &XmlElement, name: &str, value: &str) -> windows::core::Result<()> {
     element.SetAttribute(&HSTRING::from(name), &HSTRING::from(value))
 }
@@ -170,6 +192,7 @@ mod tests {
                 arguments: "chat.reply".to_owned(),
                 uses_input: true,
             }],
+            tag: None,
         };
         let xml = toast.document()?.GetXml()?.to_string();
         assert!(xml.contains("Thrall &lt;whispers&gt;"));
