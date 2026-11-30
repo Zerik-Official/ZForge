@@ -42,9 +42,10 @@ ZForge es un launcher de escritorio para clientes de World of Warcraft de servid
 | `app/src-tauri` | Rust, Tauri 2, Tokio, SQLite (rusqlite), reqwest | Juegos, configuración, cuentas, addons, el SDK y la sesión de juego, Rich Presence, notificaciones, actualizaciones |
 | `app/src` | React 19, TypeScript, Vite, Tailwind CSS 4, Zustand, Bun | Interfaz de usuario en inglés y español |
 | [WoWControlSDK](https://github.com/Zerik-Official/WoWControlSDK) | DLL e inyector en C++ | Datos del juego en vivo y acciones nativas en el cliente 3.3.5a |
-| Entrega | GitHub Actions, NSIS, actualizador de Tauri | CI en cada pull request; instalador firmado y manifiesto de actualización en cada tag |
+| `web` | React 19, TypeScript, Vite, Tailwind CSS 4, Bun | Sitio web con las funciones, la descarga, las releases y la documentación |
+| Entrega | GitHub Actions, NSIS, actualizador de Tauri, GitHub Pages | CI en cada pull request; instalador firmado y manifiesto de actualización en cada tag; sitio web en cada merge a `main` |
 
-Consulta la [documentación](docs/README.md) para más detalles.
+Consulta el [sitio web](https://zerik-official.github.io/ZForge/) y la [documentación](docs/README.md) para más detalles.
 
 ## Estructura del repositorio
 
@@ -55,12 +56,13 @@ ZForge/
 │   ├── src-tauri/             # Host Rust (Tauri 2)
 │   ├── public/assets/         # Imágenes incluidas
 │   └── scripts/boot/          # Generador del modelo 3D del arranque
+├── web/                       # Sitio web (React, Tailwind CSS), publicado en GitHub Pages
 ├── docs/
 │   ├── en/                    # Documentación en inglés
 │   ├── es/                    # Documentación en español
 │   ├── releases/              # Notas de versión, un archivo por tag
 │   └── themes/example/        # Tema de ejemplo
-├── .github/workflows/         # CI y release
+├── .github/workflows/         # CI, release y sitio web
 └── LICENSE
 ```
 
