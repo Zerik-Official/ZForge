@@ -51,13 +51,6 @@ The interface alone runs with `bun run dev`, without the host; IPC calls fail un
 
 The `CI` workflow runs all of them on every pull request and push to `dev` and `main`: the interface on Ubuntu and the host on Windows.
 
-## Conventions
-
-- Conventional commits (`type(scope): description`), one commit per file, in English.
-- Pull requests to `dev` with **Summary**, **Changes** and **Testing**; `dev` goes to `main` only in a release pull request.
-- Rust: no `unwrap`, `expect` or `panic!` outside tests, typed errors sent to the interface as codes, logs in English, `///` docs on public items.
-- Every user-facing text lives in `app/src/locales/en.json` and `es.json`.
-
 ## Releases
 
 1. Set the version in `app/src-tauri/tauri.conf.json`, `app/src-tauri/Cargo.toml` and `app/package.json`.
