@@ -300,7 +300,11 @@ export function AddonsView() {
         <Notice
           tone="danger"
           icon="fa-solid fa-shield-halved"
-          title={t("launcher.addons.audit.summary", { count: dangerCount })}
+          title={
+            dangerCount === 1
+              ? t("launcher.addons.audit.summaryOne")
+              : t("launcher.addons.audit.summary", { count: dangerCount })
+          }
           description={t("launcher.addons.audit.summaryDescription")}
           action={
             <button
