@@ -399,7 +399,7 @@
       },
       "notifications": {
         "title": "Notificaciones de Windows",
-        "description": "Recibe una notificación de Windows cuando pase algo en el juego mientras haces otra cosa. Las invitaciones, invocaciones, grupos del Buscador de mazmorras, comercios, duelos y campos de batalla se pueden responder desde la propia notificación.",
+        "description": "Recibe una notificación de Windows cuando pase algo en el juego mientras haces otra cosa. Las invitaciones, invocaciones, grupos del Buscador de mazmorras, comercios, duelos, campos de batalla y comprobaciones de listos se pueden responder desde la propia notificación.",
         "enable": "Mostrar notificaciones de Windows",
         "enableDescription": "Solo mientras haya un juego lanzado desde ZForge con el SDK.",
         "onlyWhenUnfocused": "Solo cuando el juego está en segundo plano",
@@ -1041,10 +1041,10 @@
     },
     "readyCheck": {
       "title": "¿Estás listo?",
-      "body": "{name} comprueba quién está listo. Tienes {seconds} s para responder."
+      "body": "{name} comprueba quién está listo. Tienes {seconds} s para responder."
     },
     "readyCheckExpiring": {
-      "title": "Quedan {seconds} s para responder",
+      "title": "Quedan {seconds} s para responder",
       "body": "{name} sigue esperando tu respuesta, o saldrás como ausente."
     },
     "authCode": {

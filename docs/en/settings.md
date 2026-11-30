@@ -48,3 +48,5 @@ The SDK tab installs, updates and repairs WoWControlSDK, with the download size,
 | Files not verified | The release could not be read now or before; nothing is blocked |
 
 Playing with files that differ asks first. The features list shows which launcher functions each SDK version enables.
+
+![Features of the SDK](assets/sdk-features.png)
