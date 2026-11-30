@@ -10,6 +10,7 @@ import { useBuildInfo } from "@/hooks/useBuildInfo";
 import { api, errorCode, systemApi } from "@/services/api";
 import { useGamesStore } from "@/store/gamesStore";
 import type { AppConfig, AutostartMode, LaunchBehavior } from "@/types/domains/settings";
+import { LicenseModal } from "../components/LicenseModal";
 
 /**
  * General launcher preferences tab.
@@ -28,6 +29,7 @@ export function GeneralTab() {
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [licenseOpen, setLicenseOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const saveConfig = useGamesStore((state) => state.saveConfig);
   const build = useBuildInfo();
@@ -246,8 +248,22 @@ export function GeneralTab() {
             ) : null
           }
         />
+        <SettingsRow
+          label={t("launcher.settings.general.license")}
+          description={t("launcher.settings.general.licenseDescription")}
+          control={
+            <button
+              className="ghost-btn flex items-center gap-2 rounded-[7px] px-3 py-1.5 text-[12.5px] cursor-pointer"
+              onClick={() => setLicenseOpen(true)}
+            >
+              <i className="fa-solid fa-scale-balanced text-[11px]" />
+              Apache 2.0
+            </button>
+          }
+        />
       </SettingsGroup>
 
+      {licenseOpen ? <LicenseModal onClose={() => setLicenseOpen(false)} /> : null}
       {error ? <span className="text-[12.5px] text-(--danger)">{error}</span> : null}
     </SettingsPage>
   );
