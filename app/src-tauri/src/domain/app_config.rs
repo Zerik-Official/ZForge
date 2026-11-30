@@ -52,15 +52,28 @@ pub struct AppConfig {
     pub autostart_mode: AutostartMode,
     /// Whether the boot checks the installed addons for problems and risky code.
     pub addon_audit: bool,
-    /// Detail of the boot animation with the built-in theme.
+    /// Which boot screen is shown.
+    pub boot_style: BootStyle,
+    /// Detail of the 3D boot screen with the built-in theme.
     pub boot_quality: BootQuality,
+}
+
+/// Which boot screen is shown.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BootStyle {
+    /// The rune ring.
+    #[default]
+    Standard,
+    /// The 3D rune monolith.
+    Monolith,
 }
 
 /// Detail of the boot animation with the built-in theme.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum BootQuality {
-    /// The rune ring instead of the 3D scene.
+    /// The rune ring; kept for preferences saved before the boot screen could be chosen.
     Off,
     /// Fewer rocks and embers, 30 frames per second and no antialiasing.
     Low,
@@ -235,6 +248,8 @@ pub struct AppConfigPatch {
     pub addon_audit: Option<bool>,
     /// New boot animation detail.
     pub boot_quality: Option<BootQuality>,
+    /// New boot screen.
+    pub boot_style: Option<BootStyle>,
 }
 
 /// Mark a field as present (including an explicit `null`).
@@ -309,6 +324,9 @@ impl AppConfig {
         if let Some(boot_quality) = patch.boot_quality {
             self.boot_quality = boot_quality;
         }
+        if let Some(boot_style) = patch.boot_style {
+            self.boot_style = boot_style;
+        }
     }
 }
 
@@ -339,6 +357,7 @@ impl Default for AppConfig {
             trusted_sdk: None,
             autostart_mode: AutostartMode::Window,
             addon_audit: true,
+            boot_style: BootStyle::Standard,
             boot_quality: BootQuality::Medium,
         }
     }
