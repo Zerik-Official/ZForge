@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { fill, useLang } from "@/lib/i18n";
 import { EXPANSIONS, homeScreen, type Expansion } from "@/lib/screens";
+import { useImageViewer } from "@/lib/viewer";
 
 /** Resting tilt of the deck, in degrees. */
 const BASE = { x: 16, y: -24, z: 5 };
@@ -28,6 +29,7 @@ export function ScreenStage() {
   const stageRef = useRef<HTMLDivElement>(null);
   const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const deckId = useId();
+  const openImage = useImageViewer();
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => setSettled(true));
@@ -114,9 +116,10 @@ export function ScreenStage() {
               <button
                 key={id}
                 type="button"
-                tabIndex={-1}
-                onClick={() => setActive(id)}
-                className="absolute inset-0 cursor-pointer overflow-hidden rounded-[14px] border border-white/12 bg-basalt-900 shadow-[0_40px_90px_-20px_rgb(0_0_0/0.8),0_0_0_1px_rgb(0_0_0/0.4)] transition-[transform,opacity,filter] duration-[900ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] [backface-visibility:hidden]"
+                tabIndex={back === 0 ? 0 : -1}
+                onClick={() => (back === 0 ? openImage({ src: homeScreen(lang, id), alt: `ZForge, ${entry?.name}` }) : setActive(id))}
+                aria-label={back === 0 ? `${m.viewer.open}: ZForge, ${entry?.name}` : undefined}
+                className={`absolute inset-0 overflow-hidden ${back === 0 ? "cursor-zoom-in" : "cursor-pointer"} rounded-[14px] border border-white/12 bg-basalt-900 shadow-[0_40px_90px_-20px_rgb(0_0_0/0.8),0_0_0_1px_rgb(0_0_0/0.4)] transition-[transform,opacity,filter] duration-[900ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] [backface-visibility:hidden]`}
                 style={screenStyle}
                 aria-hidden={back !== 0}
               >
