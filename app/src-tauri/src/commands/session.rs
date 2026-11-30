@@ -28,6 +28,20 @@ pub async fn get_session(session: State<'_, GameSession>) -> AppResult<SessionSn
     Ok(session.snapshot())
 }
 
+/// Send the code the login server asks for, as if it was typed in the game (SDK 2.4.1+).
+///
+/// The login goes on with it; a wrong code fails the login like a wrong password.
+#[tauri::command]
+pub async fn submit_auth_code(session: State<'_, GameSession>, code: String) -> AppResult<()> {
+    session.api().submit_auth_code(code.trim()).await
+}
+
+/// Close the code dialog and cancel the login (SDK 2.4.1+).
+#[tauri::command]
+pub async fn cancel_auth(session: State<'_, GameSession>) -> AppResult<()> {
+    session.api().cancel_auth().await
+}
+
 /// Start the game client and follow it in the background.
 ///
 /// When a valid SDK is installed the game is started through the injector and
@@ -131,6 +145,7 @@ pub async fn launch_game<R: Runtime>(
                 None
             };
             session.begin(&game, LaunchMode::Sdk, server)?;
+            session.set_login_codes(Feature::LoginCodes.supported_by(&sdk.version));
             if let Err(error) = session
                 .set_token(token.clone())
                 .and_then(|()| session.set_auto_login(auto_login))
