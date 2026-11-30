@@ -5,37 +5,46 @@ import { bootApi, errorCode } from "@/services/api";
 import { onUpdateProgress, subscribe } from "@/services/api/events";
 import type { UpdateInfo, UpdateProgress } from "@/types/domains/boot";
 import { formatBytes } from "@/utils/formatters";
+import { ReleaseNotes } from "./ReleaseNotes";
 
 interface UpdateDialogProps {
   update: UpdateInfo;
   onClose: () => void;
 }
 
-/** Release notes without the Markdown marks, line by line. */
-function plainNotes(notes: string): string[] {
-  return notes
-    .split(/\r?\n/)
-    .map((line) =>
-      line
-        .replace(/^#{1,6}\s+/, "")
-        .replace(/\*\*(.+?)\*\*/g, "$1")
-        .replace(/`([^`]+)`/g, "$1")
-        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1"),
-    )
-    .filter((line, index, lines) => line.trim() !== "" || (index > 0 && lines[index - 1].trim() !== ""));
-}
-
 /**
  * Tells that a newer launcher version is published, with its notes, and installs it.
- * The launcher restarts by itself once the installer finishes.
+ * The notes are read in the language of the launcher, falling back to the notes of
+ * the update itself. The launcher restarts by itself once the installer finishes.
  */
 export function UpdateDialog({ update, onClose }: UpdateDialogProps) {
-  useLocale();
+  const locale = useLocale();
+  const [localized, setLocalized] = useState<{ key: string; notes: string | null } | null>(null);
   const [installing, setInstalling] = useState(false);
   const [progress, setProgress] = useState<UpdateProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => subscribe(onUpdateProgress(setProgress)), []);
+
+  const notesKey = `${update.version}:${locale}`;
+  useEffect(() => {
+    let cancelled = false;
+    bootApi
+      .getUpdateNotes(update.version, locale)
+      .then((notes) => {
+        if (!cancelled) setLocalized({ key: notesKey, notes });
+      })
+      .catch((notesError: unknown) => {
+        console.warn("Could not read the release notes", notesError);
+        if (!cancelled) setLocalized({ key: notesKey, notes: null });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [update.version, locale, notesKey]);
+
+  const loadingNotes = localized?.key !== notesKey;
+  const notes = (localized?.key === notesKey ? localized.notes : null) ?? (loadingNotes ? null : update.notes?.trim() || null);
 
   async function install() {
     setInstalling(true);
@@ -59,16 +68,12 @@ export function UpdateDialog({ update, onClose }: UpdateDialogProps) {
         onClose={installing ? () => undefined : onClose}
       />
       <ModalBody className="gap-3">
-        {update.notes ? (
-          <div className="flex flex-col gap-1 text-[12.5px] leading-relaxed text-(--text-soft)">
-            {plainNotes(update.notes).map((line, index) => (
-              <p key={index} className={line.trim().startsWith("- ") ? "pl-3" : ""}>
-                {line}
-              </p>
-            ))}
+        {notes ? (
+          <div className="min-h-0 overflow-y-auto pr-1">
+            <ReleaseNotes markdown={notes} />
           </div>
         ) : (
-          <p className="text-[12.5px] text-(--muted)">{t("update.noNotes")}</p>
+          <p className="text-[12.5px] text-(--muted)">{loadingNotes ? t("update.loadingNotes") : t("update.noNotes")}</p>
         )}
         {installing ? (
           <div className="flex flex-col gap-1.5">
