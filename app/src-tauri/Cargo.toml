@@ -1,6 +1,7 @@
 [package]
 name = "zforge"
 version = "0.0.1"
+license = "Apache-2.0"
 description = "Modern desktop launcher for World of Warcraft 3.3.5a"
 authors = ["Zerik-Official"]
 edition = "2024"
