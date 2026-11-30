@@ -1,0 +1,1065 @@
+{
+  "common": {
+    "play": "Jugar",
+    "playing": "Lanzando...",
+    "add": "Añadir",
+    "addGame": "Añadir juego",
+    "edit": "Editar",
+    "editGame": "Editar juego",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "saveAndApply": "Guardar y aplicar",
+    "applying": "Aplicando...",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "search": "Buscar",
+    "select": "Seleccionar",
+    "confirmDeleteGame": "¿Eliminar este juego?",
+    "confirmDeleteGameDescription": "\"{name}\" se eliminará del launcher. Esta acción no se puede deshacer, pero tus archivos del juego permanecerán en el disco.",
+    "low": "Bajo",
+    "high": "Alto",
+    "actual": "(actual)",
+    "defaultDevice": "Predeterminado",
+    "custom": "Personalizado",
+    "gameSettings": "Configuración del juego",
+    "comingSoon": " — próximamente",
+    "errors": {
+      "loadGameSettings": "No se pudo cargar la configuración del juego.",
+      "applyGameSettings": "No se pudo aplicar al juego.",
+      "saveGameSettings": "Error al guardar la configuración.",
+      "codes": {
+        "database": "Error de base de datos.",
+        "io": "No se pudo leer o escribir un archivo.",
+        "json": "Formato de datos no válido.",
+        "internal": "Error interno.",
+        "not_found": "El elemento ya no existe.",
+        "path_resolution": "No se encontró la carpeta de datos de la aplicación.",
+        "network": "Error de red. Revisa tu conexión.",
+        "archive": "El paquete descargado está dañado.",
+        "sdk_release_unavailable": "No se encontró ninguna versión descargable del SDK.",
+        "sdk_install_in_progress": "Ya hay una instalación del SDK en curso.",
+        "sdk_incomplete": "El paquete del SDK está incompleto.",
+        "sdk_corrupted": "El SDK fue eliminado o está dañado.",
+        "invalid_url": "Enlace no válido.",
+        "opener": "No se pudo abrir el enlace.",
+        "game_executable_missing": "No se encontró el ejecutable del juego.",
+        "unknown": "Error inesperado.",
+        "sdk_unavailable": "El SDK no respondió. ¿Está el juego abierto?",
+        "sdk_rpc": "El SDK rechazó una petición.",
+        "sdk_injection_failed": "No se pudo iniciar el juego con el SDK.",
+        "game_already_running": "El juego ya está en ejecución.",
+        "sdk_unauthorized": "El SDK rechazó el token de sesión del launcher.",
+        "credential": "Windows no pudo guardar o leer la contraseña de la cuenta.",
+        "password_missing": "Esta cuenta no tiene contraseña guardada. Edítala para añadirla.",
+        "account_requires_sdk": "Lanzar con una cuenta o en segundo plano requiere un SDK más reciente. Actualízalo en la pestaña SDK.",
+        "account_exists": "Ese servidor ya tiene una cuenta con este nombre de usuario.",
+        "account_invalid": "Una cuenta necesita servidor y nombre de usuario.",
+        "theme_invalid": "El tema no es válido. Revisa su theme.json y sus archivos.",
+        "addon_name_invalid": "Ese nombre no se puede usar como nombre de carpeta.",
+        "addon_archive_empty": "El zip no tiene ningún addon: ninguna carpeta contiene un archivo .toc con su mismo nombre.",
+        "addon_archive_too_large": "El zip es demasiado grande o tiene demasiados archivos.",
+        "sdk_busy": "El juego no respondió al SDK a tiempo. Inténtalo de nuevo en un momento.",
+        "update_failed": "No se pudo instalar la actualización. Inténtalo más tarde.",
+        "sdk_integrity_mismatch": "El SDK instalado no coincide con su versión publicada.",
+        "shortcut_failed": "No se pudo crear el acceso directo en el escritorio.",
+        "autostart_failed": "No se pudo cambiar el inicio con Windows."
+      }
+    },
+    "configConflict": {
+      "title": "Configuración de juego detectada",
+      "description": "Se detectó un cambio en la configuración del juego {name} (expansión {expansion}). ¿Deseas reescribir la del juego con la guardada, o reescribir la guardada con la del juego?",
+      "useGame": "Usar la del juego",
+      "useSaved": "Usar guardada"
+    },
+    "confirmSaveRealmlist": {
+      "title": "Guardar realmlist como global",
+      "description": "\"{realmlist}\" no está en el catálogo de servidores. ¿Quieres guardarlo para que se autocomplete en futuros juegos?",
+      "confirm": "Sí, guardar",
+      "cancel": "Solo este juego"
+    },
+    "close": "Cerrar"
+  },
+  "launcher": {
+    "home": {
+      "emptyTitle": "No tienes ningún juego añadido",
+      "emptyDesc": "Añade tu instalación de World of Warcraft para empezar a jugar, verificar archivos e instalar addons."
+    },
+    "games": {
+      "title": "Juegos",
+      "empty": "Aún no tienes juegos. Haz clic para añadir uno.",
+      "onHome": "Se muestra en Inicio"
+    },
+    "sidebar": {
+      "home": "Inicio",
+      "games": "Juegos",
+      "addons": "Addons",
+      "settings": "Ajustes",
+      "navigation": "Navegación principal",
+      "ready": "Listo para jugar",
+      "phase": {
+        "launching": "Iniciando…",
+        "running": "Abierto",
+        "loading": "Cargando…",
+        "login": "En el login",
+        "character_select": "Eligiendo personaje",
+        "in_world": "En el mundo",
+        "realm_list": "Eligiendo reino",
+        "character_create": "Creando personaje"
+      },
+      "collapse": "Contraer barra lateral",
+      "expand": "Expandir barra lateral",
+      "hide": "Ocultar barra lateral",
+      "show": "Mostrar barra lateral"
+    },
+    "settings": {
+      "tabs": {
+        "general": "General",
+        "appearance": "Apariencia",
+        "sdk": "SDK",
+        "richPresence": "Rich Presence",
+        "notifications": "Notificaciones",
+        "accounts": "Cuentas"
+      },
+      "general": {
+        "title": "Ajustes generales",
+        "description": "Gestiona las preferencias generales del launcher.",
+        "language": "Idioma",
+        "languageDescription": "Selecciona el idioma de la interfaz del launcher.",
+        "behavior": "Comportamiento",
+        "dockReorder": "Reordenar el dock de juegos",
+        "dockReorderDescription": "Arrastra los juegos del dock del inicio para cambiar su orden.",
+        "closeAction": "Al cerrar el launcher",
+        "closeActionDescription": "Mantenerlo en el área de notificación para volver a abrirlo desde su icono, o cerrarlo por completo.",
+        "closeToTray": "Minimizar a la bandeja",
+        "closeQuit": "Cerrar por completo",
+        "launchBehavior": "Al lanzar un juego",
+        "launchBehaviorDescription": "Aparta el launcher mientras juegas.",
+        "launchBehaviors": {
+          "keep": "Mantener la ventana",
+          "minimize": "Minimizar",
+          "tray": "Minimizar a la bandeja"
+        },
+        "restoreAfterGame": "Volver a mostrar el launcher al cerrar el juego",
+        "restoreAfterGameDescription": "Muestra la ventana de nuevo si se minimizó o se ocultó para el juego.",
+        "startup": "Inicio de Windows",
+        "autostart": "Iniciar con Windows",
+        "autostartDescription": "Abre el launcher al iniciar sesión en Windows.",
+        "autostartMode": "Al iniciar con Windows",
+        "autostartModeDescription": "Mostrar la ventana, o dejar el launcher solo como icono en la bandeja del sistema.",
+        "autostartModes": {
+          "window": "Mostrar la ventana",
+          "tray": "Solo en la bandeja"
+        },
+        "about": "Acerca de",
+        "version": "Versión",
+        "versionDescription": "Versión del launcher y commit del que se compiló. Pasa el ratón por el commit para ver su fecha y haz clic para abrirlo en GitHub.",
+        "addonAudit": "Analizar los addons al iniciar",
+        "addonAuditDescription": "Revisa en cada arranque los addons instalados: problemas de sus .toc y código que puede mover tus objetos u oro. Si lo desactivas, Addons no muestra los avisos del análisis.",
+        "license": "Licencia",
+        "licenseDescription": "ZForge es de código abierto bajo la Apache License 2.0.",
+        "licenseTitle": "Licencia de ZForge",
+        "licenseIntro": "ZForge es software libre: puedes usarlo, modificarlo y compartirlo bajo la Apache License 2.0, conservando sus avisos."
+      },
+      "appearance": {
+        "title": "Apariencia",
+        "description": "Los temas cambian los colores y las fuentes del launcher, dan aspecto con imágenes a casillas, deslizadores, desplegables y pestañas, y pueden colocar la configuración del juego como en los paneles del juego. Importa un tema en .zip o copia su carpeta en la carpeta de temas.",
+        "import": "Importar .zip",
+        "openFolder": "Carpeta de temas",
+        "active": "Activo",
+        "use": "Usar",
+        "builtIn": {
+          "name": "ZForge (predeterminado)",
+          "description": "El tema oscuro propio del launcher."
+        },
+        "help": "Un tema es una carpeta con un theme.json y las imágenes y fuentes que usa (PNG, JPG, WEBP, GIF o BLP). Un archivo icon.* se muestra en esta lista y las vistas previas aparecen en los detalles del tema. El launcher no incluye recursos del juego: cada tema trae los suyos.",
+        "confirmDelete": "¿Eliminar este tema?",
+        "confirmDeleteDescription": "Se eliminarán \"{name}\" y sus archivos de la carpeta de temas.",
+        "noPreviews": "Este tema no tiene vistas previas.",
+        "incompatible": "no compatible con esta versión del launcher",
+        "requiresLauncher": "Requiere ZForge {requires}",
+        "details": {
+          "author": "Autor",
+          "version": "Versión",
+          "requires": "Versión del launcher",
+          "anyVersion": "Cualquier versión"
+        },
+        "problems": {
+          "manifest_missing": "No hay un {detail} en la carpeta del tema.",
+          "manifest_too_large": "{detail} es demasiado grande (512 KiB como máximo).",
+          "manifest_syntax": "theme.json tiene un error de sintaxis o un campo con un tipo incorrecto en línea:columna {detail}.",
+          "schema_version": "schemaVersion {detail} no es compatible; usa 1.",
+          "id": "El id \"{detail}\" no es válido: usa minúsculas, dígitos, - y _ (\"dark\" está reservado).",
+          "id_mismatch": "El nombre de la carpeta no coincide con el id \"{detail}\".",
+          "name": "El nombre está vacío o supera los 80 caracteres.",
+          "color": "El color \"{detail}\" no es un token del launcher o su valor no es un color.",
+          "font_family": "La familia de fuente \"{detail}\" tiene caracteres no permitidos.",
+          "layout": "El layout \"{detail}\" tiene un tamaño, una posición o un ajuste no válido.",
+          "requires": "\"{detail}\" no es un requisito de versión válido, por ejemplo >=0.2.0, <=1.0.0.",
+          "file_path": "La ruta \"{detail}\" está vacía, es absoluta o sale de la carpeta del tema.",
+          "missing_file": "No existe el archivo \"{detail}\".",
+          "unsupported_file": "El archivo \"{detail}\" tiene un formato no admitido.",
+          "blp_unreadable": "No se pudo leer la imagen BLP \"{detail}\".",
+          "archive_missing_manifest": "El zip no tiene un {detail} en la raíz ni en una única carpeta superior.",
+          "archive_too_many_files": "El zip tiene {detail} archivos (2000 como máximo).",
+          "archive_too_large": "El zip ocupa {detail} descomprimido (64 MiB como máximo).",
+          "archive_unreadable": "No se pudo leer el zip: {detail}",
+          "unreadable": "No se pudo leer un archivo del tema: {detail}"
+        },
+        "boot": {
+          "title": "Animación de arranque",
+          "quality": "Calidad",
+          "levels": {
+            "high": "Alta",
+            "medium": "Media",
+            "low": "Baja",
+            "off": "Desactivada"
+          },
+          "descriptions": {
+            "high": "Monolito 3D con más rocas y partículas, a resolución completa en pantallas de alta densidad.",
+            "medium": "Monolito 3D equilibrado para la mayoría de equipos.",
+            "low": "Monolito 3D con menos detalle, a 30 fotogramas por segundo. Para equipos modestos.",
+            "off": "El anillo de runas en lugar del monolito 3D. Para equipos sin aceleración gráfica."
+          },
+          "style": "Pantalla de carga",
+          "styles": {
+            "standard": "Estándar",
+            "monolith": "Monolito 3D"
+          },
+          "styleDescriptions": {
+            "standard": "El anillo de runas que se llena con el arranque. Ligero y funciona en cualquier equipo.",
+            "monolith": "Un monolito rúnico flotante en 3D cuyas runas se encienden con el arranque. Necesita aceleración gráfica."
+          }
+        }
+      },
+      "sdk": {
+        "title": "WoWControlSDK",
+        "description": "El SDK se inyecta en el juego para que el launcher pueda leer su estado y actuar sobre él. Es necesario para los datos del juego en vivo, las notificaciones, las cuentas y el inicio en segundo plano.",
+        "corruptionError": "En la última comprobación se detectó que el SDK estaba dañado o se había eliminado.",
+        "state": {
+          "missing": {
+            "title": "SDK no instalado",
+            "description": "Instálalo para usar las funciones de abajo."
+          },
+          "corrupted": {
+            "title": "SDK dañado",
+            "description": "Faltan archivos del SDK o están dañados. Repáralo para descargarlos de nuevo."
+          },
+          "outdated": {
+            "title": "Actualización disponible",
+            "description": "Hay una versión más reciente del SDK. Algunas funciones pueden necesitarla."
+          },
+          "upToDate": {
+            "title": "SDK actualizado",
+            "description": "El SDK instalado es la última versión publicada."
+          }
+        },
+        "version": {
+          "installed": "Instalado: v{version}",
+          "latest": "Última: v{version}",
+          "none": "No instalado"
+        },
+        "missingFiles": "Faltan: {files}",
+        "progress": {
+          "speed": "{speed}/s",
+          "remaining": "{time} restante",
+          "downloaded": "{downloaded} / {total}"
+        },
+        "autoUpdate": "Actualizar el SDK automáticamente",
+        "autoUpdateDescription": "Si está activado, el launcher comprueba GitHub al iniciar, descarga una versión más reciente del SDK si existe y repara uno dañado.",
+        "featuresTitle": "Qué permite el SDK",
+        "integrity": {
+          "trust": "Usar estos archivos",
+          "reinstall": "Reinstalar",
+          "unknownVersion": "La versión instalada no es una release publicada del SDK.",
+          "verified": {
+            "title": "Archivos verificados",
+            "description": "El SDK y el inyector coinciden con la release publicada de esta versión."
+          },
+          "trusted": {
+            "title": "Archivos que elegiste usar",
+            "description": "Difieren de la release publicada ({files}), pero elegiste usarlos."
+          },
+          "mismatch": {
+            "title": "Archivos distintos a la release",
+            "description": "{files} no coinciden con la release publicada de esta versión. Pueden estar modificados o dañados."
+          },
+          "unknown": {
+            "title": "Archivos sin verificar",
+            "description": "No se pudo leer la release publicada para comparar los archivos. Se comprueban de nuevo cuando haya conexión."
+          }
+        }
+      },
+      "richPresence": {
+        "title": "Rich Presence",
+        "description": "Muestra en tu perfil de Discord lo que estás haciendo en el juego.",
+        "applicationIdMissing": {
+          "title": "Application ID no configurado",
+          "description": "Debe configurarse un Application ID de Discord en el archivo .env (DISCORD_CLIENT_ID) antes de poder usar Rich Presence."
+        },
+        "settings": {
+          "enableDiscord": "Activar Discord Rich Presence",
+          "enableDiscordDescription": "Muestra tu estado dentro del juego en Discord."
+        },
+        "moreInfo": "Más información",
+        "info": {
+          "title": "Sobre WoWControlSDK",
+          "whatTitle": "¿Qué es?",
+          "whatDescription": "WoWControlSDK es una DLL ligera inyectada que expone metodos internos de World of Warcraft 3.3.5a mediante una interfaz JSON-RPC 2.0 limpia sobre Named Pipes de Windows. Permite a launchers, overlays y herramientas interactuar con el juego sin modificar el cliente.",
+          "howTitle": "Cómo funciona",
+          "howDescription": "El SDK inyecta WoWControlSDK.dll en Wow.exe vía WowInjector.exe y se comunica a través de un named pipe. El launcher envía llamadas JSON-RPC para ejecución Lua, consultas de unidad, estado del mundo y más, recibiendo respuestas tipadas de forma segura en formato JSON.",
+          "forWhatTitle": "¿Para qué sirve?",
+          "forWhatDescription": "El launcher necesita esta DLL para interactuar con el cliente y mostrar una presencia enriquecida: la zona donde te encuentras, tu nivel, si estás muerto, tu clase y raza, si estás en la pantalla de inicio, en una pantalla de carga y demás. Además, permite al launcher, mediante eventos que emite la DLL, enviar notificaciones cuando alguien te escribe, cuando aparece una mazmorra y no estás en la ventana de World of Warcraft, y muchas más funciones. Es de código abierto, por lo que puedes revisar su código libremente, modificarlo o crear tus propias versiones.",
+          "viewLicense": "Ver Licencia",
+          "hideLicense": "Ocultar Licencia",
+          "repository": "Repositorio",
+          "author": "Autor",
+          "license": {
+            "permissionsTitle": "Permisos",
+            "limitationsTitle": "Limitaciones",
+            "conditionsTitle": "Condiciones",
+            "showRaw": "Ver texto completo",
+            "hideRaw": "Ocultar texto completo",
+            "items": {
+              "commercialUse": "Uso comercial",
+              "modification": "Modificación",
+              "distribution": "Distribución",
+              "patentUse": "Uso de patentes",
+              "privateUse": "Uso privado",
+              "trademarkUse": "Uso de marca",
+              "liability": "Responsabilidad",
+              "warranty": "Garantía",
+              "licenseAndCopyrightNotice": "Aviso de licencia y copyright",
+              "stateChanges": "Indicar cambios realizados"
+            }
+          }
+        },
+        "preview": {
+          "title": "Vista previa",
+          "live": "Tu juego ahora mismo",
+          "sample": "Sesión de ejemplo",
+          "empty": "La vista previa aparece cuando el launcher termina de cargar los textos.",
+          "playing": "Jugando",
+          "party": "({current} de {max})",
+          "gameName": "World of Warcraft",
+          "places": {
+            "stormwind": "Ciudad de Ventormenta",
+            "tradeDistrict": "Distrito de Mercaderes",
+            "hallsOfStone": "Cámaras de Piedra",
+            "icecrownCitadel": "Ciudadela de la Corona de Hielo"
+          },
+          "previous": "Anterior",
+          "next": "Siguiente",
+          "play": "Reproducir la secuencia",
+          "pause": "Pausar",
+          "scenes": {
+            "live": "Ahora mismo",
+            "launching": "Iniciando",
+            "login": "Login",
+            "realm_list": "Eligiendo reino",
+            "character_select": "Eligiendo personaje",
+            "character_create": "Creando personaje",
+            "loading": "Pantalla de carga",
+            "world": "En el mundo",
+            "party": "En grupo",
+            "raid": "En banda",
+            "dungeon": "Mazmorra heroica",
+            "combat": "En combate",
+            "afk": "Ausente",
+            "dead": "Muerto"
+          }
+        },
+        "privacy": {
+          "title": "Qué muestra Discord",
+          "location": "Ubicación",
+          "show_name": "Nombre del personaje",
+          "show_nameDescription": "Sin él solo se muestra el nivel.",
+          "show_level": "Nivel",
+          "show_levelDescription": "El nivel del personaje junto al nombre.",
+          "show_xp": "Experiencia",
+          "show_xpDescription": "Porcentaje para el siguiente nivel, por debajo del nivel máximo.",
+          "show_class": "Raza y clase",
+          "show_classDescription": "Icono de clase en la esquina de la imagen, con la raza y la clase al pasar el ratón.",
+          "show_status": "Estado",
+          "show_statusDescription": "En combate, muerto, fantasma o ausente.",
+          "show_group": "Grupo",
+          "show_groupDescription": "Si estás en grupo o en banda y su tamaño.",
+          "show_elapsed": "Tiempo de juego",
+          "show_elapsedDescription": "Cuánto tiempo lleva abierto el juego."
+        },
+        "location": {
+          "exact": "Exacta",
+          "exactDescription": "Zona, subzona y dificultad de la instancia.",
+          "zone": "Solo la zona",
+          "zoneDescription": "La zona sin la subzona ni la dificultad.",
+          "random": "Zona aleatoria",
+          "randomDescription": "Otra zona de tu expansión, elegida de nuevo cada vez que cambias de zona, para que nadie pueda encontrarte.",
+          "hidden": "Oculta",
+          "hiddenDescription": "Sin ubicación ni pantalla de carga."
+        }
+      },
+      "notifications": {
+        "title": "Notificaciones de Windows",
+        "description": "Recibe una notificación de Windows cuando pase algo en el juego mientras haces otra cosa. Las invitaciones, invocaciones, grupos del Buscador de mazmorras, comercios, duelos y campos de batalla se pueden responder desde la propia notificación.",
+        "enable": "Mostrar notificaciones de Windows",
+        "enableDescription": "Solo mientras haya un juego lanzado desde ZForge con el SDK.",
+        "onlyWhenUnfocused": "Solo cuando el juego está en segundo plano",
+        "onlyWhenUnfocusedDescription": "No avisar mientras la ventana del juego está en primer plano.",
+        "kindsTitle": "Avisarme de",
+        "kinds": {
+          "friends": {
+            "label": "Amigos",
+            "description": "Un amigo se conecta o se desconecta."
+          },
+          "whispers": {
+            "label": "Susurros",
+            "description": "Alguien te susurra. Puedes responder desde la notificación."
+          },
+          "group_invites": {
+            "label": "Invitaciones a grupo",
+            "description": "Acepta o rechaza desde la notificación."
+          },
+          "summons": {
+            "label": "Invocaciones",
+            "description": "Acepta o rechaza una invocación desde la notificación."
+          },
+          "dungeon_finder": {
+            "label": "Buscador de mazmorras",
+            "description": "Entra en la mazmorra o abandona la cola desde la notificación."
+          },
+          "trades": {
+            "label": "Comercios",
+            "description": "Acepta o rechaza una solicitud de comercio desde la notificación."
+          },
+          "duels": {
+            "label": "Duelos",
+            "description": "Acepta o rechaza un duelo desde la notificación."
+          },
+          "battlegrounds": {
+            "label": "Campos de batalla y arenas",
+            "description": "Entra o abandona la cola cuando la partida está lista."
+          }
+        }
+      },
+      "accounts": {
+        "title": "Cuentas de juego",
+        "description": "Guarda tus cuentas de cada servidor para iniciar sesión, elegir el reino y entrar al mundo con un personaje directamente desde el launcher. Las contraseñas se guardan en el Administrador de credenciales de Windows, nunca en la base de datos del launcher. Los personajes se guardan cada vez que entras con una cuenta.",
+        "add": "Añadir cuenta",
+        "edit": "Editar cuenta",
+        "passwordNote": "La contraseña se guarda en el Administrador de credenciales de Windows",
+        "server": "Servidor (realmlist)",
+        "serverPlaceholder": "logon.servidor.com",
+        "username": "Usuario",
+        "password": "Contraseña",
+        "passwordKeep": "Déjala vacía para conservar la guardada",
+        "showPassword": "Mostrar contraseña",
+        "hidePassword": "Ocultar contraseña",
+        "label": "Nombre a mostrar",
+        "labelPlaceholder": "Opcional, por ejemplo Principal",
+        "defaultRealm": "Reino por defecto",
+        "defaultRealmPlaceholder": "El guardado en la configuración del juego",
+        "defaultCharacter": "Personaje por defecto",
+        "defaultCharacterPlaceholder": "Quedarse en la selección de personaje",
+        "level": "Nivel {level}",
+        "noDefaultRealm": "Sin reino por defecto",
+        "noPassword": "Sin contraseña",
+        "noCharacters": "Los personajes aparecen aquí después de entrar con esta cuenta desde el launcher.",
+        "empty": "Todavía no has añadido ninguna cuenta.",
+        "confirmDelete": "¿Eliminar esta cuenta?",
+        "confirmDeleteDescription": "Se eliminarán \"{name}\" y sus personajes guardados, y su contraseña se borrará del Administrador de credenciales de Windows.",
+        "localServer": "Servidor local",
+        "showAll": "Ver los {count} personajes",
+        "showFewer": "Ver menos"
+      }
+    },
+    "addons": {
+      "title": "Addons",
+      "description": "Addons instalados en la carpeta Interface\\AddOns del juego. Activar o desactivar uno escribe el AddOns.txt de la cuenta o el personaje elegido, el mismo archivo que usa la lista de addons del juego.",
+      "openFolder": "Abrir carpeta",
+      "install": "Instalar zip",
+      "game": "Juego",
+      "account": "Cuenta",
+      "character": "Personaje",
+      "characterCount": "{count} personajes",
+      "searchAccount": "Buscar cuenta",
+      "searchCharacter": "Buscar personaje o reino",
+      "noAccountMatches": "Ninguna cuenta coincide",
+      "noCharacterMatches": "Ningún personaje coincide",
+      "wholeAccount": "Toda la cuenta",
+      "noAccounts": "Inicia sesión una vez con este juego para que cree las carpetas de la cuenta",
+      "noGames": "Añade un juego para gestionar sus addons.",
+      "gameRunning": "El juego está abierto: vuelve a escribir la lista de addons al cerrarse, así que haz los cambios con el juego cerrado.",
+      "search": "Buscar por nombre, carpeta o autor",
+      "filters": {
+        "all": "Todos",
+        "enabled": "Activados",
+        "disabled": "Desactivados",
+        "problems": "Con problemas"
+      },
+      "count": "{enabled} de {total} activados",
+      "enableAll": "Activar los mostrados",
+      "disableAll": "Desactivar los mostrados",
+      "empty": "Este juego no tiene addons instalados.",
+      "noMatches": "Ningún addon coincide con la búsqueda.",
+      "loadOnDemand": "Se carga bajo demanda",
+      "outdated": "Hecho para la interfaz {interface}",
+      "missingDependencies": "Falta: {names}",
+      "installed": "Instalados: {names}",
+      "deleted": "Se borró {name}",
+      "confirmDelete": "Borrar addon",
+      "confirmDeleteDescription": "¿Borrar la carpeta de {name}? Su configuración guardada en WTF se conserva.",
+      "audit": {
+        "title": "Análisis de {name}",
+        "count": "{count} hallazgos",
+        "times": "{count} veces en el archivo",
+        "severity": {
+          "danger": "Peligro",
+          "warning": "Revisar",
+          "info": "Información"
+        },
+        "badge": {
+          "danger": "Riesgo",
+          "warning": "Revisar",
+          "info": "Análisis"
+        },
+        "summary": "{count} addons pueden mover tus objetos u oro sin avisarte",
+        "summaryDescription": "El análisis encontró código que borra objetos, entrega oro o confirma diálogos por ti. Revisa si lo hacen solo cuando tú lo pides.",
+        "show": "Ver addons",
+        "disclaimer": "El análisis busca patrones conocidos en el código del addon. Muchos tienen usos legítimos, y no puede garantizar que un addon sea seguro: instala addons solo de fuentes de confianza.",
+        "rules": {
+          "delete_items": {
+            "title": "Borra objetos",
+            "description": "Llama a DeleteCursorItem, que destruye el objeto que llevas en el cursor. Es legítimo en opciones como \"borrar objetos grises\" que tú activas; es peligroso si ocurre sin que lo pidas."
+          },
+          "send_gold": {
+            "title": "Envía oro por correo",
+            "description": "Pone oro en un correo (SetSendMailMoney). Los addons de correo lo usan cuando tú escribes la cantidad; un addon que lo haga solo puede vaciarte el oro."
+          },
+          "give_gold": {
+            "title": "Entrega oro",
+            "description": "Coge oro de tu personaje o lo añade a un comercio (PickupPlayerMoney, AddTradeMoney). Rara vez hace falta fuera de una acción tuya."
+          },
+          "guild_bank_withdraw": {
+            "title": "Retira oro del banco de hermandad",
+            "description": "Saca oro del banco de la hermandad (WithdrawGuildBankMoney). Revisa que solo ocurra cuando lo pides."
+          },
+          "auto_confirm": {
+            "title": "Confirma diálogos por ti",
+            "description": "Pulsa el botón de aceptar de una ventana de confirmación o responde al diálogo de borrar objeto. Así se pueden saltar las confirmaciones que protegen tus objetos."
+          },
+          "guild_control": {
+            "title": "Gestiona la hermandad",
+            "description": "Expulsa, degrada, cambia el líder o disuelve la hermandad. Es normal en comandos como /gkick; revisa que no lo haga por su cuenta."
+          },
+          "accept_trade": {
+            "title": "Acepta comercios",
+            "description": "Pulsa aceptar en la ventana de comercio. Algunos addons lo usan para agilizar comercios que tú revisas."
+          },
+          "send_mail": {
+            "title": "Envía correo",
+            "description": "Envía correos. Es lo normal en addons de correo; revisa a quién y qué envía si no usas uno."
+          },
+          "dynamic_code": {
+            "title": "Ejecuta código generado",
+            "description": "Crea y ejecuta código en tiempo de juego (loadstring o RunScript). Es habitual en librerías como Ace3 y en WeakAuras."
+          },
+          "remote_code": {
+            "title": "Ejecuta código recibido de otros jugadores",
+            "description": "Ejecuta código creado en tiempo de juego en un archivo que también recibe mensajes de otros jugadores (addon o susurros). Es como se comparten perfiles en ElvUI, pero también la forma de controlar un addon a distancia."
+          },
+          "logout": {
+            "title": "Desconecta o cierra el juego",
+            "description": "Llama a Logout o Quit. Suele ser un botón o una opción tuya."
+          },
+          "auction": {
+            "title": "Opera en la casa de subastas",
+            "description": "Pone objetos en subasta o puja. Es lo esperado en addons de subastas."
+          },
+          "environment": {
+            "title": "Cambia el entorno de funciones",
+            "description": "Usa setfenv para aislar o modificar el entorno de otras funciones. Lo usan los sistemas de código personalizado."
+          },
+          "obfuscated": {
+            "title": "Código empaquetado u ofuscado",
+            "description": "Contiene texto codificado o cadenas enormes sin espacios. A veces son datos comprimidos; también es una forma de esconder lo que hace el código."
+          },
+          "toc_missing": {
+            "title": "Falta el .toc",
+            "description": "La carpeta no tiene un .toc con su mismo nombre, así que el juego no la carga como addon."
+          },
+          "toc_missing_file": {
+            "title": "Faltan archivos del .toc",
+            "description": "El .toc lista archivos que no están en la carpeta. El addon puede fallar o funcionar a medias."
+          },
+          "toc_no_interface": {
+            "title": "Sin versión de interfaz",
+            "description": "El .toc no indica para qué versión del juego se hizo (## Interface)."
+          },
+          "missing_dependency": {
+            "title": "Faltan dependencias",
+            "description": "Necesita addons que no están instalados."
+          },
+          "outdated": {
+            "title": "Hecho para otra versión",
+            "description": "Su versión de interfaz no coincide con la del juego. Puede funcionar igual si activas \"Cargar addons desactualizados\"."
+          }
+        },
+        "summaryOne": "1 addon puede mover tus objetos u oro sin avisarte"
+      }
+    },
+    "window": {
+      "minimize": "Minimizar",
+      "close": "Cerrar"
+    },
+    "build": {
+      "version": "v{version}",
+      "noCommit": "Sin commit",
+      "commitDate": "Commit del {date}",
+      "commitDateUnknown": "Fecha del commit desconocida",
+      "dirty": "Compilado con cambios sin commitear",
+      "openCommit": "Clic para verlo en GitHub",
+      "commitLabel": "Commit {commit}"
+    },
+    "shortcut": {
+      "title": "Crear acceso directo",
+      "subtitle": "En el escritorio, para {name}",
+      "mode": "Al abrirlo",
+      "modes": {
+        "open": "Abrir el launcher con este juego",
+        "launch": "Lanzar el juego"
+      },
+      "modeDescriptions": {
+        "open": "Abre el launcher, o lo trae al frente si ya está abierto, con este juego seleccionado en Inicio.",
+        "launch": "Abre el launcher y lanza el juego directamente, con la última elección del juego o con la cuenta que elijas."
+      },
+      "lastChoice": "Última elección del juego",
+      "created": "Acceso directo creado en el escritorio",
+      "create": "Crear acceso directo",
+      "createAgain": "Crear de nuevo"
+    }
+  },
+  "addGame": {
+    "name": "Nombre",
+    "namePlaceholder": "Mi WoW 3.3.5a",
+    "expansion": "Expansión",
+    "executable": "Ejecutable (.exe)",
+    "selectExe": "Selecciona wow.exe",
+    "multimedia": "Multimedia",
+    "videoBg": "Video de fondo",
+    "selectVideo": "Selecciona un video",
+    "icon": "Ícono",
+    "selectIcon": "Selecciona un ícono",
+    "poster": "Póster",
+    "selectPoster": "Selecciona un póster",
+    "preview": "Vista previa",
+    "previewGame": "Nombre del juego",
+    "showOnHome": "Mostrar en la pantalla de inicio",
+    "useCustom": "Usar archivo personalizado",
+    "previewHint": "Vista previa del inicio",
+    "onHome": "Se muestra en el inicio",
+    "notOnHome": "Solo en la lista de juegos"
+  },
+  "language": {
+    "selectTitle": "Elige tu idioma",
+    "selectSubtitle": "Selecciona un idioma para continuar",
+    "hint": "Podrás cambiarlo luego en Ajustes",
+    "spanish": "Español",
+    "english": "Inglés",
+    "continue": "Continuar"
+  },
+  "settings": {
+    "categories": {
+      "launch": "Lanzamiento",
+      "server": "Servidor",
+      "graphics": "Gráficos",
+      "effects": "Efectos",
+      "sound": "Sonido",
+      "multi": "Multicuenta"
+    },
+    "launch": {
+      "args": "Argumentos de inicio",
+      "priority": {
+        "label": "Prioridad de proceso",
+        "normal": "Normal",
+        "high": "Alta (/HIGH)",
+        "realtime": "Tiempo real (/REALTIME)"
+      },
+      "clear_cache": "Borrar caché al iniciar"
+    },
+    "server": {
+      "realm_list": "Realm list",
+      "realm_name": "Reino"
+    },
+    "graphics": {
+      "refresh_rate": "Tasa de refresco",
+      "resolution": "Resolución",
+      "windowed": "Modo ventana",
+      "window_resize_lock": "Bloquear tamaño de ventana (windowResizeLock)",
+      "window_maximized": "Maximizado sin bordes (gxMaximize)",
+      "vsync": "Sincronización vertical (VSync)",
+      "multisample": {
+        "label": "Multimuestreo (antialiasing)",
+        "1": "Color 24 bits, Profundidad 24 bits, Multimuestreo 1x",
+        "2": "Color 24 bits, Profundidad 24 bits, Multimuestreo 2x",
+        "4": "Color 24 bits, Profundidad 24 bits, Multimuestreo 4x",
+        "8": "Color 24 bits, Profundidad 24 bits, Multimuestreo 8x",
+        "16": "Color 24 bits, Profundidad 24 bits, Multimuestreo 16x"
+      }
+    },
+    "effects": {
+      "farclip": "Distancia de visión",
+      "environment_detail": "Detalle del entorno",
+      "base_mip": "Resolución de texturas",
+      "shadow_level": "Fusión terreno",
+      "ground_effect_density": "Densidad det. suelo",
+      "texture_filtering_mode": "Filtro texturas",
+      "ground_effect_dist": "Distancia det. suelo",
+      "weather_density": "Intensidad climática",
+      "ext_shadow_quality": "Calidad de sombras",
+      "component_texture_level": "Texturas de personaje",
+      "particle_density": "Densidad de partículas",
+      "specular": "Iluminación especular",
+      "ffx_death": "Efecto mortal",
+      "ffx_glow": "Brillo a pantalla completa",
+      "projected_textures": "Texturas proyectadas"
+    },
+    "sound": {
+      "enable_all_sound": "Activar el sonido",
+      "enable_sfx": "Efectos de sonido",
+      "enable_error_speech": "Sonidos de error",
+      "enable_emote_sounds": "Emosonidos",
+      "enable_pet_sounds": "Sonidos de mascotas",
+      "enable_music": "Música",
+      "zone_music_no_delay": "Música continuada",
+      "enable_ambience": "Sonido ambiental",
+      "enable_sound_when_game_is_in_bg": "Sonido segundo plano",
+      "enable_reverb": "Activar reverberación",
+      "enable_software_hrtf": "Modo auriculares",
+      "enable_dsp_effects": "Efectos DSP",
+      "listener_at_character": "Voces caballeros M.",
+      "output_quality": "Calidad de sonido",
+      "output_driver": "Salida de sonido del juego",
+      "num_channels": "Canales de sonido",
+      "enable_hardware": "Usar hardware",
+      "master_volume": "Volumen general",
+      "sfx_volume": "Sonido",
+      "music_volume": "Música",
+      "ambience_volume": "Entorno",
+      "sections": {
+        "playback": "Reproducir",
+        "hardware": "Hardware",
+        "volume": "Volumen"
+      }
+    }
+  },
+  "boot": {
+    "connecting": "Conectando con el backend…",
+    "checkingSdk": "Verificando SDK…",
+    "downloadingSdk": "Descargando SDK v{version}… {percent} %",
+    "loadingGames": "Cargando {count} juego(s)…",
+    "scanningGame": "Escaneando configuración de {name}…",
+    "finishing": "Finalizando…",
+    "ready": "Listo.",
+    "failed": "El arranque terminó con errores.",
+    "checkingResources": "Comprobando los recursos del launcher…",
+    "downloadingResources": "Descargando los recursos del launcher… {done} de {total}",
+    "speed": "{size} de {total} · {speed}",
+    "checkingUpdate": "Buscando actualizaciones del launcher…",
+    "checkingAddons": "Analizando los addons de {name}"
+  },
+  "session": {
+    "phase": {
+      "idle": "Jugar",
+      "launching": "Iniciando…",
+      "running": "Jugando",
+      "loading": "Cargando…",
+      "login": "En el login",
+      "character_select": "Eligiendo personaje",
+      "in_world": "Jugando",
+      "realm_list": "Eligiendo reino",
+      "character_create": "Creando personaje"
+    },
+    "loginErrors": {
+      "not_on_login_screen": "El juego no llegó a la pantalla de inicio de sesión.",
+      "login_screen_not_ready": "El juego no aceptó el inicio de sesión a tiempo. Inténtalo de nuevo.",
+      "username_and_password_required": "La cuenta no tiene usuario o contraseña.",
+      "login_failed": "No se pudo iniciar sesión.",
+      "server_down": "El servidor de inicio de sesión no está disponible.",
+      "unknown_account": "La cuenta no existe en este servidor.",
+      "incorrect_password": "Contraseña incorrecta.",
+      "disconnected": "Se perdió la conexión con el servidor.",
+      "parental_control": "El control parental bloquea esta cuenta.",
+      "chargeback": "La cuenta tiene un contracargo.",
+      "conversion_required": "La cuenta debe convertirse.",
+      "account_banned": "La cuenta está baneada.",
+      "account_suspended": "La cuenta está suspendida.",
+      "account_locked": "La cuenta está bloqueada.",
+      "game_account_locked": "La cuenta de juego está bloqueada.",
+      "unlockable_lock": "La cuenta tiene un bloqueo.",
+      "already_online": "La cuenta ya está conectada.",
+      "bad_version": "El servidor no acepta esta versión del cliente.",
+      "no_time_remaining": "La cuenta no tiene tiempo de juego.",
+      "database_busy": "La base de datos de inicio de sesión está ocupada. Inténtalo de nuevo.",
+      "trial_expired": "El periodo de prueba ha caducado.",
+      "account_converted": "La cuenta fue convertida.",
+      "login_timeout": "El servidor no respondió al inicio de sesión.",
+      "realm_list_timeout": "La lista de reinos no se cargó.",
+      "realm_select_timeout": "No se pudo seleccionar el reino. Revisa su nombre.",
+      "not_on_character_select_screen": "El juego no está en la selección de personaje.",
+      "character_not_found": "Ese personaje no existe en el reino.",
+      "enter_world_timeout": "El mundo tardó demasiado en cargar.",
+      "sdk_unavailable": "El SDK no respondió durante el inicio de sesión.",
+      "unknown_error": "El inicio de sesión automático falló.",
+      "returned_to_character_list": "El personaje volvió a la lista de personajes tres veces después de entrar al mundo."
+    }
+  },
+  "capabilities": {
+    "requires": "Requiere SDK {version}",
+    "available": "Disponible",
+    "installing": "Instalando el SDK…",
+    "notPublished": "Esa versión aún no está publicada.",
+    "reasons": {
+      "sdk_missing": "El SDK no está instalado.",
+      "sdk_corrupted": "El SDK instalado está dañado.",
+      "sdk_outdated": "El SDK instalado es demasiado antiguo."
+    },
+    "actions": {
+      "install": "Instalar SDK",
+      "update": "Actualizar SDK",
+      "repair": "Reparar SDK"
+    },
+    "features": {
+      "live_session": {
+        "label": "Datos del juego en vivo",
+        "description": "Estado de la sesión, personaje, zona y grupo en el launcher y en Discord Rich Presence."
+      },
+      "notifications": {
+        "label": "Notificaciones de Windows",
+        "description": "Amigos, susurros, invitaciones, invocaciones, buscador de mazmorras, comercios, duelos y campos de batalla, con botones para responder."
+      },
+      "whisper_reply": {
+        "label": "Responder susurros",
+        "description": "Contesta un susurro desde su notificación."
+      },
+      "accounts": {
+        "label": "Inicio de sesión automático",
+        "description": "Inicia sesión, elige el reino y entra al mundo con un personaje desde el launcher."
+      },
+      "hidden_start": {
+        "label": "Iniciar en segundo plano",
+        "description": "Mantiene la ventana del juego fuera de la vista hasta que el personaje está en el mundo."
+      },
+      "glue_screens": {
+        "label": "Reinos y creación de personajes",
+        "description": "Muestra cuando eliges reino o creas un personaje, también en Rich Presence."
+      },
+      "player_portraits": {
+        "label": "Retratos en las notificaciones",
+        "description": "Muestra el retrato de la raza de quien te susurra, invita, invoca, comercia o reta a duelo."
+      }
+    }
+  },
+  "presence": {
+    "launching": "Iniciando World of Warcraft",
+    "running": "Jugando a World of Warcraft",
+    "login": "En la pantalla de inicio de sesión",
+    "characterSelect": "Eligiendo personaje",
+    "loading": "En una pantalla de carga",
+    "character": "{name} · Nivel {level}",
+    "characterXp": "{name} · Nivel {level} ({xp}% de XP)",
+    "solo": "En solitario",
+    "party": "En grupo",
+    "raid": "En banda",
+    "statusGroup": "{status} · {group}",
+    "inCombat": "En combate",
+    "dead": "Muerto",
+    "ghost": "Fantasma",
+    "afk": "Ausente",
+    "raceClass": "{race}, {class}",
+    "zoneSubZone": "{zone}, {subZone}",
+    "zoneDifficulty": "{zone} · {difficulty}",
+    "dungeonNormal": "Normal",
+    "dungeonHeroic": "Heroica",
+    "raidNormal": "{players} jugadores",
+    "raidHeroic": "{players} jugadores · Heroica",
+    "races": {
+      "1": "Humano",
+      "2": "Orco",
+      "3": "Enano",
+      "4": "Elfo de la noche",
+      "5": "No-muerto",
+      "6": "Tauren",
+      "7": "Gnomo",
+      "8": "Trol",
+      "10": "Elfo de sangre",
+      "11": "Draenei"
+    },
+    "classes": {
+      "1": "Guerrero",
+      "2": "Paladín",
+      "3": "Cazador",
+      "4": "Pícaro",
+      "5": "Sacerdote",
+      "6": "Caballero de la Muerte",
+      "7": "Chamán",
+      "8": "Mago",
+      "9": "Brujo",
+      "11": "Druida"
+    },
+    "zones": {
+      "elwynn-forest": "Bosque de Elwynn",
+      "westfall": "Páramos de Poniente",
+      "duskwood": "Bosque del Ocaso",
+      "redridge-mountains": "Montañas Crestagrana",
+      "dun-morogh": "Dun Morogh",
+      "loch-modan": "Loch Modan",
+      "wetlands": "Los Humedales",
+      "arathi-highlands": "Tierras Altas de Arathi",
+      "the-hinterlands": "Tierras del Interior",
+      "badlands": "Tierras Inhóspitas",
+      "searing-gorge": "La Garganta de Fuego",
+      "burning-steppes": "Las Estepas Ardientes",
+      "swamp-of-sorrows": "Pantano de las Penas",
+      "blasted-lands": "Las Tierras Devastadas",
+      "tirisfal-glades": "Claros de Tirisfal",
+      "silverpine-forest": "Bosque de Argénteos",
+      "western-plaguelands": "Tierras de la Peste del Oeste",
+      "eastern-plaguelands": "Tierras de la Peste del Este",
+      "durotar": "Durotar",
+      "mulgore": "Mulgore",
+      "ashenvale": "Vallefresno",
+      "darkshore": "Costa Oscura",
+      "stonetalon-mountains": "Sierra Espolón",
+      "desolace": "Desolace",
+      "feralas": "Feralas",
+      "thousand-needles": "Las Mil Agujas",
+      "tanaris": "Tanaris",
+      "un_goro-crater": "Cráter de Un'Goro",
+      "felwood": "Frondavil",
+      "winterspring": "Cuna del Invierno",
+      "silithus": "Silithus",
+      "moonglade": "Claro de la Luna",
+      "eversong-woods": "Bosque Canción Eterna",
+      "ghostlands": "Tierras Fantasma",
+      "azuremyst-isle": "Isla Bruma Azur",
+      "bloodmyst-isle": "Isla Bruma de Sangre",
+      "zangarmarsh": "Marisma de Zangar",
+      "terokkar-forest": "Bosque de Terokkar",
+      "nagrand": "Nagrand",
+      "blade_s-edge-mountains": "Montañas Filospada",
+      "netherstorm": "Tormenta Abisal",
+      "shadowmoon-valley": "Valle Sombraluna",
+      "borean-tundra": "Tundra Boreal",
+      "howling-fjord": "Fiordo Aquilonal",
+      "dragonblight": "Cementerio de Dragones",
+      "grizzly-hills": "Colinas Pardas",
+      "zul-drak": "Zul'Drak",
+      "sholazar-basin": "Cuenca de Sholazar",
+      "the-storm-peaks": "Las Cumbres Tormentosas",
+      "icecrown": "Corona de Hielo",
+      "crystalsong-forest": "Bosque Canto de Cristal"
+    },
+    "nameOnly": "{name}",
+    "levelOnly": "Nivel {level}",
+    "levelXp": "Nivel {level} ({xp}% de XP)",
+    "inWorld": "En el mundo",
+    "realmList": "Eligiendo reino",
+    "characterCreate": "Creando un personaje",
+    "loadingProgress": "Cargando · {percent}%"
+  },
+  "notifications": {
+    "friendOnline": {
+      "title": "{name} se ha conectado",
+      "body": "Nivel {level} {class} · {zone}"
+    },
+    "friendOffline": {
+      "title": "{name} se ha desconectado",
+      "body": ""
+    },
+    "whisper": {
+      "title": "{name} te susurra",
+      "body": "{text}"
+    },
+    "invite": {
+      "title": "Invitación a grupo",
+      "body": "{name} te invita a su grupo"
+    },
+    "summon": {
+      "title": "Invocación",
+      "body": "{name} quiere invocarte a {zone}"
+    },
+    "proposal": {
+      "title": "Tu grupo está listo",
+      "body": "{dungeon} · {role}"
+    },
+    "trade": {
+      "title": "Solicitud de comercio",
+      "body": "{name} quiere comerciar contigo"
+    },
+    "tradeOpened": {
+      "title": "Comercio con {name}",
+      "body": "Abre el juego para revisar los objetos"
+    },
+    "duel": {
+      "title": "Duelo",
+      "body": "{name} te reta a un duelo"
+    },
+    "battleground": {
+      "title": "{map} está listo",
+      "body": "Entra en el campo de batalla antes de que caduque la invitación"
+    },
+    "arena": {
+      "title": "Arena {size}c{size} lista",
+      "body": "{map}"
+    },
+    "roles": {
+      "TANK": "Tanque",
+      "HEALER": "Sanador",
+      "DAMAGER": "Daño"
+    },
+    "buttons": {
+      "accept": "Aceptar",
+      "decline": "Rechazar",
+      "enter": "Entrar",
+      "leaveQueue": "Abandonar cola",
+      "reply": "Responder"
+    },
+    "replyPlaceholder": "Escribe una respuesta"
+  },
+  "home": {
+    "launch": {
+      "account": "Cuenta",
+      "noAccount": "Sin cuenta",
+      "noAccounts": "Añade cuentas en Ajustes del launcher → Cuentas para iniciar sesión y entrar al mundo automáticamente.",
+      "noAccountDescription": "El juego se abre en la pantalla de inicio de sesión, como siempre.",
+      "realm": "Reino",
+      "realmPlaceholder": "El guardado en la configuración del juego",
+      "character": "Personaje",
+      "stayInCharacterSelect": "Quedarse en la selección de personaje",
+      "characterSelectShort": "Selección de personaje",
+      "headless": "Iniciar en segundo plano",
+      "headlessDescription": "La ventana del juego permanece oculta hasta que el personaje está en el mundo. Se recomienda el modo ventana.",
+      "accountOnRealm": "{account} en {realm}",
+      "pickAccount": "Elige una cuenta para entrar",
+      "searchCharacter": "Buscar por nombre o clase",
+      "noCharacterMatches": "Ningún personaje coincide"
+    },
+    "integrity": {
+      "title": "Este SDK no es el publicado",
+      "description": "Los archivos del SDK instalado no coinciden con la release de GitHub de su versión: pueden estar modificados o dañados. Úsalos solo si confías en su origen, o reinstala el SDK en Ajustes › SDK.",
+      "useAnyway": "Usar de todos modos"
+    }
+  },
+  "tray": {
+    "open": "Abrir ZForge",
+    "quit": "Salir"
+  },
+  "update": {
+    "title": "ZForge {version} está disponible",
+    "subtitle": "Tienes la versión {current}.",
+    "noNotes": "Esta versión no tiene notas.",
+    "downloading": "Descargando la actualización…",
+    "install": "Actualizar y reiniciar",
+    "installing": "Actualizando…",
+    "later": "Más tarde"
+  }
+}

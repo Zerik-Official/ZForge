@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+:root {
+  /* surfaces */
+  --bg:          #131615;
+  --bg-soft:     #0f1211;
+  --bg-card:     #191d1b;
+  --bg-elevated: #212523;
+  --bg-hover:    #282d2a;
+  --bg-input:    #151917;
+
+  /* borders */
+  --border:        rgba(225, 232, 222, 0.07);
+  --border-soft:   rgba(225, 232, 222, 0.04);
+  --border-strong: rgba(225, 232, 222, 0.13);
+
+  /* primary */
+  --primary:        #6fcfbf;
+  --primary-hover:  #87dbcd;
+  --primary-active: #5bbcac;
+  --primary-dim:    rgba(111, 207, 191, 0.16);
+  --primary-soft:   rgba(111, 207, 191, 0.08);
+  --primary-glow:   rgba(111, 207, 191, 0.3);
+  --on-primary:     #0c1a17;
+
+  /* secondary accent */
+  --accent:      #6fcfbf;
+  --accent-dim:  rgba(111, 207, 191, 0.12);
+  --accent-glow: rgba(111, 207, 191, 0.25);
+
+  /* semantic */
+  --success: #7fc28f;
+  --warning: #d9b45a;
+  --danger:  #e07a6a;
+  --info:    #7fb0d9;
+
+  /* text */
+  --text:      #e6e3da;
+  --text-soft: #c6c4ba;
+  --muted:     #8d9088;
+  --muted-2:   #5f635d;
+  --muted-3:   #3d413e;
+
+  /* scrollbar */
+  --scroll-track:       transparent;
+  --scroll-thumb:       #333835;
+  --scroll-thumb-hover: #474d49;
+
+  /* effects */
+  --shadow-sm:   0 2px 8px rgba(0, 0, 0, 0.2);
+  --shadow-md:   0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-lg:   0 18px 50px rgba(0, 0, 0, 0.45);
+  --shadow-glow: none;
+
+  /* radius */
+  --radius-sm: 7px;
+  --radius:    10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  --font-default: "Archivo Variable", system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body, var(--font-default));
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.section-label,
+.field-label {
+  font-family: var(--font-heading, var(--font-body, var(--font-default)));
+}
+
+h1,
+h2 {
+  font-stretch: 118%;
+  letter-spacing: -0.015em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar       { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--scroll-track); }
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
