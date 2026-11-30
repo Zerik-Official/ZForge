@@ -7,7 +7,8 @@ export type Feature =
   | "hidden_start"
   | "glue_screens"
   | "player_portraits"
-  | "login_codes";
+  | "login_codes"
+  | "ready_checks";
 
 /** Why a feature cannot be used. */
 export type Unavailable = "sdk_missing" | "sdk_corrupted" | "sdk_outdated";
