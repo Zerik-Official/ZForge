@@ -193,6 +193,7 @@ pub fn run() -> tauri::Result<()> {
             commands::settings::pull_game_settings,
             commands::system::get_display_resolution,
             commands::system::list_audio_devices,
+            commands::system::get_launcher_license,
             commands::system::get_build_info,
             commands::startup::get_autostart,
             commands::startup::set_autostart,
