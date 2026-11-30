@@ -810,6 +810,22 @@
       "sdk_unavailable": "The SDK did not respond while logging in.",
       "unknown_error": "The automatic login failed.",
       "returned_to_character_list": "The character went back to the character list three times after entering the world."
+    },
+    "authCode": {
+      "title": "Verification code",
+      "subtitle": "The server asks for it to finish logging in",
+      "token": "Type the code from your authenticator.",
+      "pin": "Type your PIN. It is pressed on the game keypad for you.",
+      "matrix": "The server asks for the security matrix, which can only be answered in the game window.",
+      "placeholder": "Code",
+      "digits": "Numbers only, {min} to {max} digits.",
+      "send": "Send",
+      "sending": "Sending…",
+      "cancel": "Cancel login",
+      "close": "Close",
+      "invalid": "The code must have {min} to {max} digits.",
+      "failed": "The code could not be sent. Try again or type it in the game.",
+      "cancelFailed": "The login could not be cancelled."
     }
   },
   "capabilities": {
@@ -855,6 +871,10 @@
       "player_portraits": {
         "label": "Portraits in notifications",
         "description": "Show the race portrait of who whispers, invites, summons, trades or duels you."
+      },
+      "login_codes": {
+        "label": "Verification codes",
+        "description": "Type the authenticator code or PIN the server asks for from a notification or the launcher."
       }
     }
   },
@@ -1011,6 +1031,14 @@
       "title": "Arena {size}v{size} is ready",
       "body": "{map}"
     },
+    "authCode": {
+      "title": "Verification code",
+      "body": "The server asks for your code to finish logging in."
+    },
+    "authMatrix": {
+      "title": "Security matrix",
+      "body": "The server asks for the security matrix. Answer it in the game window."
+    },
     "roles": {
       "TANK": "Tank",
       "HEALER": "Healer",
@@ -1021,9 +1049,11 @@
       "decline": "Decline",
       "enter": "Enter",
       "leaveQueue": "Leave queue",
-      "reply": "Reply"
+      "reply": "Reply",
+      "send": "Send"
     },
-    "replyPlaceholder": "Type a reply"
+    "replyPlaceholder": "Type a reply",
+    "authCodePlaceholder": "Type the code"
   },
   "home": {
     "launch": {

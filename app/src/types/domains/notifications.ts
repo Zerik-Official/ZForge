@@ -37,4 +37,8 @@ export interface NotificationStrings {
   leaveQueue: string;
   reply: string;
   replyPlaceholder: string;
+  authCode: NotificationText;
+  authMatrix: NotificationText;
+  authCodePlaceholder: string;
+  authCodeSend: string;
 }

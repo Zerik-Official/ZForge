@@ -4,6 +4,7 @@ import { SplashScreen } from "@/components/layout/SplashScreen";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { LauncherShell } from "@/features/launcher/LauncherShell";
 import { ConfigConflictModal } from "@/features/game-settings/ConfigConflictModal";
+import { AuthCodeModal } from "@/features/session/AuthCodeModal";
 import { UpdateDialog } from "@/features/updates/UpdateDialog";
 import { useBoot } from "@/hooks/useBoot";
 import { useConfigConflict } from "@/hooks/useConfigConflict";
@@ -134,6 +135,7 @@ export default function App() {
       {conflicts[0] && (
         <ConfigConflictModal conflict={conflicts[0]} onResolve={resolve} />
       )}
+      {bootDone ? <AuthCodeModal /> : null}
     </div>
   );
 }

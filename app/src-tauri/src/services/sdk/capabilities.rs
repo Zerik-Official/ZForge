@@ -26,11 +26,13 @@ pub enum Feature {
     GlueScreens,
     /// Portraits of the other player in notifications.
     PlayerPortraits,
+    /// Answering the login code from a notification or the launcher.
+    LoginCodes,
 }
 
 impl Feature {
     /// Every feature, in the order the launcher shows them.
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::LiveSession,
         Self::Notifications,
         Self::WhisperReply,
@@ -38,6 +40,7 @@ impl Feature {
         Self::HiddenStart,
         Self::GlueScreens,
         Self::PlayerPortraits,
+        Self::LoginCodes,
     ];
 
     /// First SDK version that supports the feature.
@@ -48,6 +51,7 @@ impl Feature {
             Self::WhisperReply => "2.2.0",
             Self::Accounts | Self::HiddenStart => "2.2.1",
             Self::GlueScreens | Self::PlayerPortraits => "2.4.0",
+            Self::LoginCodes => "2.4.1",
         }
     }
 

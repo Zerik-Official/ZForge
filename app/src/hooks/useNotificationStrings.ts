@@ -34,6 +34,10 @@ function buildStrings(): NotificationStrings {
     leaveQueue: t("notifications.buttons.leaveQueue"),
     reply: t("notifications.buttons.reply"),
     replyPlaceholder: t("notifications.replyPlaceholder"),
+    authCode: text("authCode"),
+    authMatrix: text("authMatrix"),
+    authCodePlaceholder: t("notifications.authCodePlaceholder"),
+    authCodeSend: t("notifications.buttons.send"),
   };
 }
 

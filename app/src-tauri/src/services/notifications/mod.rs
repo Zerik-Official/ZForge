@@ -6,6 +6,11 @@
 //! carry buttons; pressing one sends the matching native action to the SDK.
 //! Whisper toasts carry a text box to answer with `chat.reply` (SDK 2.2+).
 //! Clicking the toast itself brings the game to the foreground.
+//!
+//! When the login server asks for a code (SDK 2.4.1+), a toast with a code box
+//! is always shown, whatever the notification settings, because the login waits
+//! for it; it is removed when the code dialog closes. Clicking it opens the
+//! launcher, which shows the same request.
 
 pub mod focus;
 pub mod strings;
@@ -24,8 +29,10 @@ use crate::services::notifications::toast::{Activation, POWERSHELL_APP_ID, Toast
 use crate::services::presence::strings::fill;
 use crate::services::resources;
 use crate::services::sdk::api::GameAction;
+use crate::services::sdk::events::{AuthChallenge, AuthCodeKind};
 use crate::services::sdk::social::SocialEvent;
-use crate::services::session::GameSession;
+use crate::services::session::{GameSession, SessionSnapshot};
+use crate::services::tray;
 
 /// Whispers longer than this are shortened in the toast.
 const MAX_WHISPER_CHARS: usize = 200;
@@ -36,6 +43,12 @@ const TRADE_REQUEST_WINDOW: Duration = Duration::from_secs(60);
 
 /// Arguments of the button that sends a whisper reply.
 const REPLY_ARGUMENTS: &str = "chat.reply";
+
+/// Arguments of the button that sends a login code.
+const AUTH_CODE_ARGUMENTS: &str = "client.submitAuthCode";
+
+/// Tag of the login code toast, to remove it when the code dialog closes.
+const AUTH_CODE_TAG: &str = "auth-code";
 
 /// A toast ready to be shown.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -50,6 +63,19 @@ pub struct ToastSpec {
     pub reply: Option<WhisperReply>,
     /// Portrait of the other player, as a `file:///` address.
     pub image: Option<String>,
+    /// Text box to send the code the login server asks for.
+    pub code: Option<CodeBox>,
+    /// Tag to remove the toast later.
+    pub tag: Option<String>,
+}
+
+/// A text box and button that send a login code with `client.submitAuthCode`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CodeBox {
+    /// Placeholder of the text box.
+    pub placeholder: String,
+    /// Label of the send button.
+    pub button: String,
 }
 
 /// A text box and button that answer a whisper with `chat.reply`.
@@ -70,6 +96,10 @@ enum ToastAnswer {
     Action(GameAction),
     /// Answer a whisper with this text.
     Reply { line_id: Option<u64>, text: String },
+    /// Send this login code.
+    AuthCode(String),
+    /// Bring the launcher window to the front.
+    ShowLauncher,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -117,11 +147,23 @@ impl NotificationService {
                             tracing::warn!(%error, "Whisper reply failed");
                         }
                     }
+                    ToastAnswer::AuthCode(code) => {
+                        if let Err(error) = session.api().submit_auth_code(&code).await {
+                            tracing::warn!(%error, "Could not send the login code");
+                        }
+                    }
+                    ToastAnswer::ShowLauncher => tray::show_main_window(&answer_app),
                 }
             }
         });
 
         let app_id = app_id(&app);
+        tauri::async_runtime::spawn(follow_auth_challenges(
+            session.subscribe(),
+            state_changes.clone(),
+            app_id.clone(),
+            answers.clone(),
+        ));
         tauri::async_runtime::spawn(async move {
             let mut last_trade_request: Option<Instant> = None;
             loop {
@@ -190,6 +232,64 @@ impl NotificationService {
     }
 }
 
+/// Show a toast while the login server waits for a code, and remove it once the
+/// code dialog closes.
+async fn follow_auth_challenges(
+    mut snapshots: watch::Receiver<SessionSnapshot>,
+    state: watch::Receiver<NotificationState>,
+    app_id: String,
+    answers: mpsc::UnboundedSender<ToastAnswer>,
+) {
+    let mut shown: Option<AuthChallenge> = None;
+    loop {
+        let challenge = snapshots.borrow_and_update().auth_challenge;
+        if challenge != shown {
+            if shown.is_some() {
+                let app_id = app_id.clone();
+                tauri::async_runtime::spawn_blocking(move || {
+                    if let Err(error) = toast::remove(&app_id, AUTH_CODE_TAG) {
+                        tracing::debug!(%error, "Could not remove the login code notification");
+                    }
+                });
+            }
+            let strings = state.borrow().strings.clone();
+            if let (Some(challenge), Some(strings)) = (challenge, strings) {
+                let spec = auth_toast(&challenge, &strings);
+                let app_id = app_id.clone();
+                let answers = answers.clone();
+                tauri::async_runtime::spawn_blocking(move || show(&spec, &app_id, answers));
+            }
+            shown = challenge;
+        }
+        if snapshots.changed().await.is_err() {
+            break;
+        }
+    }
+}
+
+/// Toast asking for the code of the login server: a code box for authenticator
+/// codes and PINs, or a request to answer the security matrix in the game.
+fn auth_toast(challenge: &AuthChallenge, strings: &NotificationStrings) -> ToastSpec {
+    let matrix = challenge.kind == AuthCodeKind::Matrix;
+    let template = if matrix {
+        &strings.auth_matrix
+    } else {
+        &strings.auth_code
+    };
+    ToastSpec {
+        title: template.title.clone(),
+        body: template.body.clone(),
+        buttons: Vec::new(),
+        reply: None,
+        image: None,
+        code: (!matrix).then(|| CodeBox {
+            placeholder: strings.auth_code_placeholder.clone(),
+            button: strings.auth_code_send.clone(),
+        }),
+        tag: Some(AUTH_CODE_TAG.to_owned()),
+    }
+}
+
 /// `AppUserModelID` used for toasts. Development builds are not registered
 /// with Windows, so they borrow PowerShell's id to be able to show toasts.
 fn app_id<R: Runtime>(app: &AppHandle<R>) -> String {
@@ -208,6 +308,13 @@ fn game_in_foreground<R: Runtime>(app: &AppHandle<R>) -> bool {
 
 fn show(spec: &ToastSpec, app_id: &str, answers: mpsc::UnboundedSender<ToastAnswer>) {
     let mut buttons: Vec<ToastButton> = Vec::new();
+    if let Some(code) = &spec.code {
+        buttons.push(ToastButton {
+            label: code.button.clone(),
+            arguments: AUTH_CODE_ARGUMENTS.to_owned(),
+            uses_input: true,
+        });
+    }
     if let Some(reply) = &spec.reply {
         buttons.push(ToastButton {
             label: reply.button.clone(),
@@ -223,14 +330,20 @@ fn show(spec: &ToastSpec, app_id: &str, answers: mpsc::UnboundedSender<ToastAnsw
     let toast = Toast {
         title: spec.title.clone(),
         body: spec.body.clone(),
-        reminder: !spec.buttons.is_empty(),
-        input_placeholder: spec.reply.as_ref().map(|reply| reply.placeholder.clone()),
+        reminder: !spec.buttons.is_empty() || spec.tag.is_some(),
+        input_placeholder: spec
+            .reply
+            .as_ref()
+            .map(|reply| reply.placeholder.clone())
+            .or_else(|| spec.code.as_ref().map(|code| code.placeholder.clone())),
         buttons,
         image: spec.image.clone(),
+        tag: spec.tag.clone(),
     };
     let line_id = spec.reply.as_ref().and_then(|reply| reply.line_id);
+    let opens_launcher = spec.tag.as_deref() == Some(AUTH_CODE_TAG);
     let result = toast.show(app_id, move |activation| {
-        let Some(answer) = answer_for(&activation, line_id) else {
+        let Some(answer) = answer_for(&activation, line_id, opens_launcher) else {
             return;
         };
         if answers.send(answer).is_err() {
@@ -242,8 +355,19 @@ fn show(spec: &ToastSpec, app_id: &str, answers: mpsc::UnboundedSender<ToastAnsw
     }
 }
 
-/// What a click on a toast asks for; `None` for a reply sent without text.
-fn answer_for(activation: &Activation, line_id: Option<u64>) -> Option<ToastAnswer> {
+/// What a click on a toast asks for; `None` for a reply or code sent without text.
+fn answer_for(
+    activation: &Activation,
+    line_id: Option<u64>,
+    opens_launcher: bool,
+) -> Option<ToastAnswer> {
+    if activation.arguments == AUTH_CODE_ARGUMENTS {
+        let code = activation.input.as_deref().unwrap_or_default().trim();
+        return (!code.is_empty()).then(|| ToastAnswer::AuthCode(code.to_owned()));
+    }
+    if activation.arguments.is_empty() && opens_launcher {
+        return Some(ToastAnswer::ShowLauncher);
+    }
     if activation.arguments == REPLY_ARGUMENTS {
         let text = activation.input.as_deref().unwrap_or_default().trim();
         return (!text.is_empty()).then(|| ToastAnswer::Reply {
@@ -441,6 +565,8 @@ pub fn build(
             .collect(),
         reply,
         image: None,
+        code: None,
+        tag: None,
     })
 }
 
@@ -497,6 +623,8 @@ mod tests {
                 ],
                 reply: None,
                 image: None,
+                code: None,
+                tag: None,
             })
         );
 
@@ -608,22 +736,78 @@ mod tests {
             input: input.map(str::to_owned),
         };
         assert_eq!(
-            answer_for(&click(REPLY_ARGUMENTS, Some("  ya voy ")), Some(3)),
+            answer_for(&click(REPLY_ARGUMENTS, Some("  ya voy ")), Some(3), false),
             Some(ToastAnswer::Reply {
                 line_id: Some(3),
                 text: "ya voy".to_owned(),
             })
         );
-        assert_eq!(answer_for(&click(REPLY_ARGUMENTS, Some("  ")), None), None);
-        assert_eq!(answer_for(&click(REPLY_ARGUMENTS, None), None), None);
         assert_eq!(
-            answer_for(&click("summon.accept", None), None),
+            answer_for(&click(REPLY_ARGUMENTS, Some("  ")), None, false),
+            None
+        );
+        assert_eq!(answer_for(&click(REPLY_ARGUMENTS, None), None, false), None);
+        assert_eq!(
+            answer_for(&click("summon.accept", None), None, false),
             Some(ToastAnswer::Action(GameAction::AcceptSummon))
         );
         assert_eq!(
-            answer_for(&click("", None), None),
+            answer_for(&click("", None), None, false),
             Some(ToastAnswer::Action(GameAction::FocusWindow))
         );
+        assert_eq!(
+            answer_for(&click(AUTH_CODE_ARGUMENTS, Some(" 048213 ")), None, true),
+            Some(ToastAnswer::AuthCode("048213".to_owned()))
+        );
+        assert_eq!(
+            answer_for(&click(AUTH_CODE_ARGUMENTS, Some(" ")), None, true),
+            None
+        );
+        assert_eq!(
+            answer_for(&click("", None), None, true),
+            Some(ToastAnswer::ShowLauncher)
+        );
+    }
+
+    #[test]
+    fn asks_for_login_codes() {
+        let strings = NotificationStrings {
+            auth_code: NotificationText {
+                title: "Código de verificación".to_owned(),
+                body: "Escribe el código para continuar".to_owned(),
+            },
+            auth_matrix: NotificationText {
+                title: "Matriz de seguridad".to_owned(),
+                body: "Respóndela en el juego".to_owned(),
+            },
+            auth_code_placeholder: "Código".to_owned(),
+            auth_code_send: "Enviar".to_owned(),
+            ..strings()
+        };
+        let token = AuthChallenge {
+            kind: AuthCodeKind::Token,
+            min_digits: None,
+            max_digits: None,
+        };
+        let toast = auth_toast(&token, &strings);
+        assert_eq!(toast.title, "Código de verificación");
+        assert_eq!(
+            toast.code,
+            Some(CodeBox {
+                placeholder: "Código".to_owned(),
+                button: "Enviar".to_owned(),
+            })
+        );
+        assert_eq!(toast.tag.as_deref(), Some(AUTH_CODE_TAG));
+        let matrix = auth_toast(
+            &AuthChallenge {
+                kind: AuthCodeKind::Matrix,
+                ..token
+            },
+            &strings,
+        );
+        assert_eq!(matrix.body, "Respóndela en el juego");
+        assert_eq!(matrix.code, None);
     }
 
     #[test]

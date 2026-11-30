@@ -141,10 +141,11 @@ struct IndexParams {
     index: u32,
 }
 
-/// `client.login` waits until the login server stops answering for 20 s (SDK
-/// 2.2.1+), then up to 5 s for the realm list and 15 s for the character
+/// `client.login` waits up to 30 s for the login screen, until the login server
+/// stops answering for 20 s (SDK 2.2.1+), up to 3 min for a requested code (SDK
+/// 2.4.1+), then up to 5 s for the realm list and 15 s for the character
 /// selection screen.
-const LOGIN_TIMEOUT: Duration = Duration::from_secs(120);
+const LOGIN_TIMEOUT: Duration = Duration::from_secs(300);
 
 /// `client.enterWorld` waits up to 30 s for the world to load and, since SDK
 /// 2.2.1, enters again up to two more times when the client returns to the
@@ -203,6 +204,11 @@ struct ReplyParams<'a> {
     text: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
     line_id: Option<u64>,
+}
+
+#[derive(Debug, Serialize)]
+struct AuthCodeParams<'a> {
+    code: &'a str,
 }
 
 /// Result of an SDK action: `{"ok": true}` or `{"error": "..."}`.
@@ -434,6 +440,33 @@ impl<'a> SdkApi<'a> {
     /// Fails when the SDK is unreachable or reports an error.
     pub async fn show_window(&self) -> AppResult<()> {
         const METHOD: &str = "window.show";
+        let result: ActionResult = self.rpc.call(METHOD).await?;
+        result.into_result(METHOD)
+    }
+
+    /// Answer the code the login server asks for with `client.submitAuthCode`
+    /// (SDK 2.4+), as if it was typed in the game.
+    ///
+    /// # Errors
+    ///
+    /// Fails when the SDK is unreachable or refuses the code, for example when
+    /// no code is requested or it has the wrong number of digits.
+    pub async fn submit_auth_code(&self, code: &str) -> AppResult<()> {
+        const METHOD: &str = "client.submitAuthCode";
+        let result: ActionResult = self
+            .rpc
+            .call_with(METHOD, Some(AuthCodeParams { code }))
+            .await?;
+        result.into_result(METHOD)
+    }
+
+    /// Close the code dialog and cancel the login with `client.cancelAuth` (SDK 2.4+).
+    ///
+    /// # Errors
+    ///
+    /// Fails when the SDK is unreachable or no code is requested.
+    pub async fn cancel_auth(&self) -> AppResult<()> {
+        const METHOD: &str = "client.cancelAuth";
         let result: ActionResult = self.rpc.call(METHOD).await?;
         result.into_result(METHOD)
     }
