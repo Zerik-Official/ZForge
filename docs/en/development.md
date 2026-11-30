@@ -18,12 +18,13 @@ ZForge/
 │   │   └── tauri.conf.json
 │   ├── public/assets/        Bundled images: game logos, icons, boxes, server logos
 │   └── scripts/boot/         Generator of the 3D boot model and textures
+├── web/                      Website (React, Tailwind CSS)
 ├── docs/
 │   ├── en/                   English documentation
 │   ├── es/                   Spanish documentation
 │   ├── releases/             Release notes, one file per tag
 │   └── themes/example/       Example theme
-└── .github/workflows/        CI and release
+└── .github/workflows/        CI, release and website
 ```
 
 ## Running from source
@@ -64,6 +65,18 @@ The `CI` workflow runs all of them on every pull request and push to `dev` and `
 3. Merge `dev` into `main` and push the tag `v<version>`.
 
 The `Release` workflow stops when the notes are missing or a version does not match the tag. Otherwise it creates the release with the notes followed by the list of pull requests, builds the NSIS installer signed for the updater with `tauri-action`, uploads `latest.json` and publishes the release as the latest. It needs the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets and the `ZFORGE_DISCORD_CLIENT_ID` variable.
+
+## Website
+
+`web/` is the public site, a separate Bun project next to `app/`: React, Vite, Tailwind CSS and react-icons. It shows the features with launcher screenshots, downloads the latest release, lists every release with its notes, and renders the Markdown of `docs/en` and `docs/es` with their images and diagrams. The documentation is read from `docs/` at build time, so it is written once.
+
+```bash
+cd web
+bun install
+bun run dev
+```
+
+The site runs at `http://localhost:5180/ZForge/`. The `Website` workflow builds it and publishes it on GitHub Pages on every push to `main` that changes `web/` or `docs/`; in the repository settings, Pages must use **GitHub Actions** as its source. The `Website CI` workflow runs `bun run lint` with no warnings allowed and `bun run build` on every pull request that touches `web/` or `docs/`, and checks that the build writes `404.html`, `robots.txt`, `sitemap.xml` and the `og-image.png` link preview.
 
 ## Translations
 
