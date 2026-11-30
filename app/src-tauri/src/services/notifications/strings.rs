@@ -44,6 +44,10 @@ pub struct NotificationStrings {
     pub battleground: NotificationText,
     /// Arena ready; placeholders `{map}`, `{size}`.
     pub arena: NotificationText,
+    /// Ready check of the group leader; placeholders `{name}`, `{seconds}`.
+    pub ready_check: NotificationText,
+    /// Ready check about to end without an answer; placeholders `{name}`, `{seconds}`.
+    pub ready_check_expiring: NotificationText,
     /// Role names by SDK role: `TANK`, `HEALER`, `DAMAGER`.
     pub roles: BTreeMap<String, String>,
     /// "Accept" button.
@@ -54,6 +58,10 @@ pub struct NotificationStrings {
     pub enter: String,
     /// "Leave queue" button.
     pub leave_queue: String,
+    /// "Ready" button of ready checks.
+    pub ready: String,
+    /// "Not ready" button of ready checks.
+    pub not_ready: String,
     /// "Reply" button of whisper toasts; empty hides the reply box.
     pub reply: String,
     /// Placeholder of the whisper reply box.
