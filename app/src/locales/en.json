@@ -437,6 +437,10 @@
           "battlegrounds": {
             "label": "Battlegrounds and arenas",
             "description": "Enter or leave the queue when a match is ready."
+          },
+          "ready_checks": {
+            "label": "Ready checks",
+            "description": "Answer Ready or Not ready when the group leader checks who is ready, with a reminder when it is about to end."
           }
         }
       },
@@ -875,6 +879,10 @@
       "login_codes": {
         "label": "Verification codes",
         "description": "Type the authenticator code or PIN the server asks for from a notification or the launcher."
+      },
+      "ready_checks": {
+        "label": "Ready checks",
+        "description": "Answer the leader’s ready check from a notification, with a reminder before it ends."
       }
     }
   },
@@ -1031,6 +1039,14 @@
       "title": "Arena {size}v{size} is ready",
       "body": "{map}"
     },
+    "readyCheck": {
+      "title": "Are you ready?",
+      "body": "{name} is checking who is ready. You have {seconds} s to answer."
+    },
+    "readyCheckExpiring": {
+      "title": "{seconds} s left to answer",
+      "body": "{name} is still waiting for your answer, or you will show as away."
+    },
     "authCode": {
       "title": "Verification code",
       "body": "The server asks for your code to finish logging in."
@@ -1050,7 +1066,9 @@
       "enter": "Enter",
       "leaveQueue": "Leave queue",
       "reply": "Reply",
-      "send": "Send"
+      "send": "Send",
+      "ready": "Ready",
+      "notReady": "Not ready"
     },
     "replyPlaceholder": "Type a reply",
     "authCodePlaceholder": "Type the code"

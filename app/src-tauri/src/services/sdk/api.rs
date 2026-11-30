@@ -137,6 +137,11 @@ struct EventsParams<'a> {
 }
 
 #[derive(Debug, Serialize)]
+struct ReadyParams {
+    ready: bool,
+}
+
+#[derive(Debug, Serialize)]
 struct IndexParams {
     index: u32,
 }
@@ -259,6 +264,8 @@ pub enum GameAction {
     EnterBattlefield(u32),
     /// Leave a battleground or arena queue slot.
     LeaveBattlefield(u32),
+    /// Answer the ready check of the group leader: ready (`true`) or not (SDK 2.5+).
+    ConfirmReadyCheck(bool),
     /// Bring the game window to the foreground.
     FocusWindow,
 }
@@ -280,6 +287,7 @@ impl GameAction {
             Self::DeclineDuel => "duel.decline",
             Self::EnterBattlefield(_) => "battlefield.acceptPort",
             Self::LeaveBattlefield(_) => "battlefield.leaveQueue",
+            Self::ConfirmReadyCheck(_) => "readyCheck.confirm",
             Self::FocusWindow => "window.focus",
         }
     }
@@ -369,6 +377,11 @@ impl<'a> SdkApi<'a> {
             GameAction::EnterBattlefield(index) | GameAction::LeaveBattlefield(index) => {
                 self.rpc
                     .call_with(method, Some(IndexParams { index }))
+                    .await?
+            }
+            GameAction::ConfirmReadyCheck(ready) => {
+                self.rpc
+                    .call_with(method, Some(ReadyParams { ready }))
                     .await?
             }
             _ => self.rpc.call(method).await?,

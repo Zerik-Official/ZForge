@@ -437,6 +437,10 @@
           "battlegrounds": {
             "label": "Campos de batalla y arenas",
             "description": "Entra o abandona la cola cuando la partida está lista."
+          },
+          "ready_checks": {
+            "label": "Comprobaciones de listos",
+            "description": "Responde Listo o No listo cuando el líder del grupo comprueba quién está listo, con un aviso si está por terminar."
           }
         }
       },
@@ -875,6 +879,10 @@
       "login_codes": {
         "label": "Códigos de verificación",
         "description": "Escribe el código del autenticador o el PIN que pide el servidor desde una notificación o desde el launcher."
+      },
+      "ready_checks": {
+        "label": "Comprobaciones de listos",
+        "description": "Responde a la comprobación de listos del líder desde una notificación, con un aviso antes de que termine."
       }
     }
   },
@@ -1031,6 +1039,14 @@
       "title": "Arena {size}c{size} lista",
       "body": "{map}"
     },
+    "readyCheck": {
+      "title": "¿Estás listo?",
+      "body": "{name} comprueba quién está listo. Tienes {seconds} s para responder."
+    },
+    "readyCheckExpiring": {
+      "title": "Quedan {seconds} s para responder",
+      "body": "{name} sigue esperando tu respuesta, o saldrás como ausente."
+    },
     "authCode": {
       "title": "Código de verificación",
       "body": "El servidor pide tu código para terminar de iniciar sesión."
@@ -1050,7 +1066,9 @@
       "enter": "Entrar",
       "leaveQueue": "Abandonar cola",
       "reply": "Responder",
-      "send": "Enviar"
+      "send": "Enviar",
+      "ready": "Listo",
+      "notReady": "No listo"
     },
     "replyPlaceholder": "Escribe una respuesta",
     "authCodePlaceholder": "Escribe el código"

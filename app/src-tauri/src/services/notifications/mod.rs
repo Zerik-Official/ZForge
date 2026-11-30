@@ -50,6 +50,9 @@ const AUTH_CODE_ARGUMENTS: &str = "client.submitAuthCode";
 /// Tag of the login code toast, to remove it when the code dialog closes.
 const AUTH_CODE_TAG: &str = "auth-code";
 
+/// Tag of the ready check toast: the reminder replaces it and an answer removes it.
+const READY_CHECK_TAG: &str = "ready-check";
+
 /// A toast ready to be shown.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ToastSpec {
@@ -184,6 +187,15 @@ impl NotificationService {
                         continue;
                     }
                     _ => {}
+                }
+                if event == SocialEvent::ReadyCheckClosed {
+                    let app_id = app_id.clone();
+                    tauri::async_runtime::spawn_blocking(move || {
+                        if let Err(error) = toast::remove(&app_id, READY_CHECK_TAG) {
+                            tracing::debug!(%error, "Could not remove the ready check notification");
+                        }
+                    });
+                    continue;
                 }
                 let current = state_changes.borrow().clone();
                 let Some(strings) = current.strings.as_ref() else {
@@ -385,6 +397,7 @@ fn action_id(action: GameAction) -> String {
         GameAction::EnterBattlefield(index) | GameAction::LeaveBattlefield(index) => {
             format!("{}:{index}", action.method())
         }
+        GameAction::ConfirmReadyCheck(ready) => format!("{}:{}", action.method(), u32::from(ready)),
         _ => action.method().to_owned(),
     }
 }
@@ -398,6 +411,8 @@ fn parse_action_id(id: &str) -> Option<GameAction> {
     let action = match (method, index) {
         ("battlefield.acceptPort", Some(index)) => GameAction::EnterBattlefield(index),
         ("battlefield.leaveQueue", Some(index)) => GameAction::LeaveBattlefield(index),
+        ("readyCheck.confirm", Some(1)) => GameAction::ConfirmReadyCheck(true),
+        ("readyCheck.confirm", Some(0)) => GameAction::ConfirmReadyCheck(false),
         (_, Some(_)) => return None,
         (method, None) => [
             GameAction::AcceptInvite,
@@ -453,6 +468,7 @@ pub fn build(
         ]
     };
     let mut reply: Option<WhisperReply> = None;
+    let mut tag: Option<String> = None;
     let (texts, buttons) = match event {
         SocialEvent::FriendOnline(friend) if settings.friends => {
             let level = friend.level.to_string();
@@ -553,6 +569,34 @@ pub fn build(
             }
             (texts, buttons)
         }
+        SocialEvent::ReadyCheckStarted(check) | SocialEvent::ReadyCheckExpiring(check)
+            if settings.ready_checks && !check.by_player =>
+        {
+            let template = if matches!(event, SocialEvent::ReadyCheckExpiring(_)) {
+                &strings.ready_check_expiring
+            } else {
+                &strings.ready_check
+            };
+            let seconds = check.time_left_ms.div_ceil(1000).to_string();
+            let texts = text(
+                template,
+                &[
+                    ("name", check.initiator_name.as_str()),
+                    ("seconds", seconds.as_str()),
+                ],
+            )?;
+            tag = Some(READY_CHECK_TAG.to_owned());
+            (
+                texts,
+                vec![
+                    (strings.ready.clone(), GameAction::ConfirmReadyCheck(true)),
+                    (
+                        strings.not_ready.clone(),
+                        GameAction::ConfirmReadyCheck(false),
+                    ),
+                ],
+            )
+        }
         _ => return None,
     };
     let (title, body) = texts;
@@ -566,7 +610,7 @@ pub fn build(
         reply,
         image: None,
         code: None,
-        tag: None,
+        tag,
     })
 }
 
@@ -574,7 +618,7 @@ pub fn build(
 mod tests {
     use super::*;
     use crate::services::sdk::social::{
-        BattlefieldEvent, FriendEvent, InviteEvent, TradeOpenedEvent, WhisperEvent,
+        BattlefieldEvent, FriendEvent, InviteEvent, ReadyCheckEvent, TradeOpenedEvent, WhisperEvent,
     };
 
     fn strings() -> NotificationStrings {
@@ -817,11 +861,91 @@ mod tests {
             GameAction::DeclineSummon,
             GameAction::EnterBattlefield(1),
             GameAction::LeaveBattlefield(2),
+            GameAction::ConfirmReadyCheck(true),
+            GameAction::ConfirmReadyCheck(false),
             GameAction::FocusWindow,
         ] {
             assert_eq!(parse_action_id(&action_id(action)), Some(action));
         }
         assert_eq!(parse_action_id("lua.execute"), None);
         assert_eq!(parse_action_id("group.acceptInvite:1"), None);
+        assert_eq!(parse_action_id("readyCheck.confirm:2"), None);
+    }
+
+    #[test]
+    fn asks_to_answer_ready_checks() {
+        let strings = NotificationStrings {
+            ready_check: NotificationText {
+                title: "Comprobación de listos".to_owned(),
+                body: "{name} pregunta si estás listo · {seconds} s".to_owned(),
+            },
+            ready_check_expiring: NotificationText {
+                title: "Quedan {seconds} s".to_owned(),
+                body: "Responde a {name}".to_owned(),
+            },
+            ready: "Listo".to_owned(),
+            not_ready: "No listo".to_owned(),
+            ..strings()
+        };
+        let check = ReadyCheckEvent {
+            initiator_name: "Jaina".to_owned(),
+            player: None,
+            time_left_ms: 34_200,
+            by_player: false,
+        };
+        let toast = build(
+            &SocialEvent::ReadyCheckStarted(check.clone()),
+            &enabled(),
+            &strings,
+        );
+        assert_eq!(
+            toast.as_ref().map(|toast| toast.body.as_str()),
+            Some("Jaina pregunta si estás listo · 35 s")
+        );
+        assert_eq!(
+            toast.as_ref().map(|toast| toast.buttons.clone()),
+            Some(vec![
+                ("Listo".to_owned(), GameAction::ConfirmReadyCheck(true)),
+                ("No listo".to_owned(), GameAction::ConfirmReadyCheck(false)),
+            ])
+        );
+        assert_eq!(
+            toast.and_then(|toast| toast.tag).as_deref(),
+            Some(READY_CHECK_TAG)
+        );
+
+        let expiring = build(
+            &SocialEvent::ReadyCheckExpiring(ReadyCheckEvent {
+                time_left_ms: 10_000,
+                ..check.clone()
+            }),
+            &enabled(),
+            &strings,
+        );
+        assert_eq!(
+            expiring.map(|toast| toast.title),
+            Some("Quedan 10 s".to_owned())
+        );
+
+        let own = ReadyCheckEvent {
+            by_player: true,
+            ..check.clone()
+        };
+        assert_eq!(
+            build(&SocialEvent::ReadyCheckStarted(own), &enabled(), &strings),
+            None
+        );
+        let off = NotificationSettings {
+            ready_checks: false,
+            ..enabled()
+        };
+        assert_eq!(
+            build(&SocialEvent::ReadyCheckStarted(check), &off, &strings),
+            None
+        );
+        assert_eq!(
+            build(&SocialEvent::ReadyCheckClosed, &enabled(), &strings),
+            None
+        );
     }
 }
