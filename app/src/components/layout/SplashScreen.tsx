@@ -4,7 +4,7 @@ import { MonolithLoader } from "@/components/boot/MonolithLoader";
 import type { BootQuality, SceneAssets } from "@/components/boot/MonolithScene";
 import { api } from "@/services/api";
 import { useThemeStore } from "@/store/themeStore";
-import type { BootQualitySetting } from "@/types/domains/settings";
+import type { BootQualitySetting, BootStyle } from "@/types/domains/settings";
 import { toDisplaySrc } from "@/utils/asset";
 import type { BootStep } from "@/hooks/useBoot";
 import { t } from "@/locales/i18n";
@@ -73,8 +73,8 @@ const THEMED_QUALITY: BootQuality = "medium";
  *
  * A floating rune monolith lights up as the backend reports boot steps, with the status,
  * a thin progress bar and the download below. When the boot is done the runes flare and
- * the screen fades out. The rune ring is drawn instead when the quality is `off` or the
- * 3D scene cannot run.
+ * the screen fades out. The rune ring is drawn instead with the standard boot screen, an
+ * old `off` quality or when the 3D scene cannot run.
  *
  * @example
  * ```tsx
@@ -84,6 +84,7 @@ const THEMED_QUALITY: BootQuality = "medium";
 export function SplashScreen({ step, bootDone, onDone, download = null }: SplashScreenProps) {
   const [hiding, setHiding] = useState(false);
   const [setting, setSetting] = useState<BootQualitySetting | null>(null);
+  const [style, setStyle] = useState<BootStyle | null>(null);
   const theme = useThemeStore((state) => state.theme);
 
   useEffect(() => {
@@ -91,10 +92,14 @@ export function SplashScreen({ step, bootDone, onDone, download = null }: Splash
     api
       .getAppConfig()
       .then((config) => {
-        if (!cancelled) setSetting(config.boot_quality ?? "medium");
+        if (cancelled) return;
+        setSetting(config.boot_quality ?? "medium");
+        setStyle(config.boot_style ?? "standard");
       })
       .catch(() => {
-        if (!cancelled) setSetting("medium");
+        if (cancelled) return;
+        setSetting("medium");
+        setStyle("standard");
       });
     return () => {
       cancelled = true;
@@ -109,7 +114,10 @@ export function SplashScreen({ step, bootDone, onDone, download = null }: Splash
       mask: boot?.mask ? toDisplaySrc(boot.mask) : DEFAULT_SCENE_ASSETS.mask,
     };
   }, [theme]);
-  const quality: BootQuality | "off" | null = theme ? THEMED_QUALITY : setting;
+  // The standard screen is the rune ring; the 3D monolith keeps its quality setting, and a
+  // theme uses the medium one. An old `off` quality also means the rune ring.
+  const quality: BootQuality | "off" | null =
+    style === null ? null : style === "standard" ? "off" : theme ? THEMED_QUALITY : setting;
   const percent = bootDone ? 100 : step.percent;
   const activity = download ? Math.min(1, download.bytesPerSecond / FULL_SPEED_BYTES) : 0;
 
