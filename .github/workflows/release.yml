@@ -60,7 +60,12 @@ jobs:
           $tag = "${{ github.ref_name }}"
           $version = $tag.TrimStart("v")
           gh release create $tag --draft --title "ZForge $version" --notes-file "docs/releases/$tag.md" --generate-notes
-          $id = gh api "repos/${{ github.repository }}/releases" --jq ".[] | select(.tag_name == `"$tag`") | .id"
+          # Filter in PowerShell: quotes inside a --jq argument are dropped when passed to gh.
+          $id = (gh api "repos/${{ github.repository }}/releases" | ConvertFrom-Json | Where-Object { $_.tag_name -eq $tag }).id
+          if (-not $id) {
+            Write-Error "The draft release for $tag was not found"
+            exit 1
+          }
           "id=$id" >> $env:GITHUB_OUTPUT
 
       - name: Build and upload the signed installer
@@ -81,4 +86,12 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release edit "${{ github.ref_name }}" --draft=false --latest
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $assets = gh api "repos/${{ github.repository }}/releases/${{ steps.draft.outputs.id }}/assets" | ConvertFrom-Json
+          $names = @($assets | ForEach-Object { $_.name })
+          if (-not ($names -contains "latest.json") -or -not ($names | Where-Object { $_ -like "*-setup.exe" })) {
+            Write-Error "The release for $tag is missing the installer or latest.json: $($names -join ', ')"
+            exit 1
+          }
+          gh release edit $tag --draft=false --latest
