@@ -1,10 +1,13 @@
 import { FaGithub } from "react-icons/fa6";
 import { Link } from "react-router-dom";
-import { useLang } from "@/lib/i18n";
+import { fill, useLang } from "@/lib/i18n";
 import { REPOSITORY_URL } from "@/lib/github";
 import { Sigil } from "./Sigil";
 
-/** Site footer: license, the SDK behind the live features, the trademark notice and the sections. */
+/** GitHub profile of the author of ZForge. */
+const AUTHOR_URL = "https://github.com/Zerik-Official";
+
+/** Site footer: author, license, the SDK behind the live features, the trademark notice and the sections. */
 export function Footer() {
   const { lang, m } = useLang();
   return (
@@ -14,6 +17,13 @@ export function Footer() {
           <p className="flex items-center gap-2 text-bone">
             <Sigil className="h-5 w-5 text-rune" />
             <span className="font-wide font-semibold">ZForge</span>
+          </p>
+          <p>
+            {fill(m.footer.developedBy, { author: "" })}
+            <a href={AUTHOR_URL} target="_blank" rel="noopener noreferrer" className="text-bone-soft underline decoration-white/20 underline-offset-4 hover:text-bone hover:decoration-rune">
+              Zerik-Official
+              <span className="sr-only"> {m.nav.newTab}</span>
+            </a>
           </p>
           <p>{m.footer.license}</p>
           <p>
