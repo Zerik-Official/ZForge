@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { LangProvider } from "./lib/i18n";
+import { ImageViewerProvider } from "./lib/viewer";
 import "./styles.css";
 
 const root = document.getElementById("root");
@@ -14,7 +15,9 @@ createRoot(root).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <LangProvider>
-        <App />
+        <ImageViewerProvider>
+          <App />
+        </ImageViewerProvider>
       </LangProvider>
     </BrowserRouter>
   </StrictMode>,
