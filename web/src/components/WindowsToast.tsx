@@ -14,7 +14,8 @@ interface WindowsToastProps {
 
 /**
  * A Windows 11 notification as ZForge sends it: the app header, the round portrait of the
- * player, the title and body, the reply box of whispers and the action buttons. Answering it
+ * player, the title and body, the reply box of whispers or the code box of a login, and the
+ * action buttons. Answering it
  * shows what the launcher would send to the game.
  *
  * @param props - The sample event and extra classes of the card.
@@ -27,16 +28,19 @@ export function WindowsToast({ sample, className = "" }: WindowsToastProps) {
   const texts = m.notifications.samples[sample.id];
   const image = portrait(sample.portrait);
 
+  const code = sample.input === "code";
+  const placeholder = code ? m.notifications.codePlaceholder : m.notifications.replyPlaceholder;
+
   /**
-   * Sends the text of the reply box, as the Reply button of a whisper does.
+   * Sends the text box, as the Reply button of a whisper or the Send button of a login code do.
    *
-   * @param event - Submission of the reply form.
+   * @param event - Submission of the text box form.
    */
   function handleReply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = reply.trim();
     if (!text) return;
-    setAnswer(fill(m.notifications.replied, { name: sample.name ?? "", text }));
+    setAnswer(code ? m.notifications.codeSent : fill(m.notifications.replied, { name: sample.name ?? "", text }));
   }
 
   return (
@@ -64,29 +68,30 @@ export function WindowsToast({ sample, className = "" }: WindowsToastProps) {
           </div>
         </div>
 
-        {answer === null && sample.reply ? (
+        {answer === null && sample.input ? (
           <form onSubmit={handleReply} className="flex flex-col gap-2 px-4 pb-4">
             <label htmlFor={inputId} className="sr-only">
-              {m.notifications.replyPlaceholder}
+              {placeholder}
             </label>
             <input
               id={inputId}
               value={reply}
-              onChange={(event) => setReply(event.target.value)}
-              placeholder={m.notifications.replyPlaceholder}
-              autoComplete="off"
+              onChange={(event) => setReply(code ? event.target.value.replace(/\D/g, "").slice(0, 16) : event.target.value)}
+              placeholder={placeholder}
+              inputMode={code ? "numeric" : undefined}
+              autoComplete={code ? "one-time-code" : "off"}
               className="rounded-[4px] border border-white/10 border-b-white/40 bg-[#1f1f1f] px-3 py-1.5 text-white placeholder:text-white/50 focus:border-b-rune focus:outline-none"
             />
             <button
               type="submit"
               className="cursor-pointer rounded-[4px] bg-white/[0.08] px-3 py-1.5 transition-colors hover:bg-white/[0.13]"
             >
-              {m.notifications.buttons.reply}
+              {code ? m.notifications.buttons.send : m.notifications.buttons.reply}
             </button>
           </form>
         ) : null}
 
-        {answer === null && !sample.reply && sample.buttons.length > 0 ? (
+        {answer === null && !sample.input && sample.buttons.length > 0 ? (
           <div className="grid gap-2 px-4 pb-4" style={{ gridTemplateColumns: `repeat(${sample.buttons.length}, minmax(0, 1fr))` }}>
             {sample.buttons.map((button) => (
               <button
