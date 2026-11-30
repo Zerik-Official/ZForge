@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { FaGithub } from "react-icons/fa6";
 import { Link, NavLink, Navigate, useLocation, useParams } from "react-router-dom";
+import { DocPager } from "@/components/DocPager";
 import { Markdown } from "@/components/Markdown";
 import { NotificationGallery } from "@/components/NotificationDemo";
-import { DOC_PAGES, DOC_TITLES, docImage, docPath, loadDoc } from "@/lib/docs";
+import { DOC_PAGES, DOC_TITLES, docImage, docPath, docRoute, loadDoc } from "@/lib/docs";
 import { REPOSITORY_URL } from "@/lib/github";
 import { fill, useLang, type Lang } from "@/lib/i18n";
 import { usePageMeta } from "@/lib/seo";
@@ -53,7 +54,7 @@ export function Docs() {
   usePageMeta({
     title: slug === "index" ? m.docs.title : pageTitle,
     description: fill(m.seo.docsDescription, { page: pageTitle }),
-    path: slug === "index" ? `/docs/${lang}` : `/docs/${lang}/${slug}`,
+    path: docRoute(lang, slug),
     lang,
     noIndex: routeLang !== "en" && routeLang !== "es",
   });
@@ -100,7 +101,7 @@ export function Docs() {
                 {DOC_PAGES.filter((page) => page.group === group.id).map((page) => (
                   <li key={page.slug}>
                     <NavLink
-                      to={`/docs/${lang}${page.slug === "index" ? "" : `/${page.slug}`}`}
+                      to={docRoute(lang, page.slug)}
                       end
                       className={({ isActive }) =>
                         `block rounded-md px-3 py-1.5 transition-colors ${isActive ? "bg-rune/10 text-bone" : "text-ash hover:text-bone"}`
@@ -132,11 +133,12 @@ export function Docs() {
               resolveImage={(src) => docImage(lang, src)}
             />
             {slug === "notifications" ? <NotificationGallery /> : null}
+            <DocPager lang={lang} slug={slug} />
             <a
               href={`${REPOSITORY_URL}/blob/main/${docPath(lang, slug)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-16 flex items-center gap-2 border-t border-white/8 pt-6 text-sm text-ash transition-colors hover:text-bone"
+              className="mt-10 flex items-center gap-2 border-t border-white/8 pt-6 text-sm text-ash transition-colors hover:text-bone"
             >
               <FaGithub aria-hidden="true" />
               {m.docs.edit}
