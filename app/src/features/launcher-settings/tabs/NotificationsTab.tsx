@@ -17,6 +17,7 @@ const KINDS: { kind: NotificationKind; icon: string }[] = [
   { kind: "trades", icon: "fa-right-left" },
   { kind: "duels", icon: "fa-khanda" },
   { kind: "battlegrounds", icon: "fa-flag" },
+  { kind: "ready_checks", icon: "fa-circle-check" },
 ];
 
 /**
@@ -63,6 +64,7 @@ export function NotificationsTab() {
   }
 
   const whisperReply = featureStatus(capabilities, "whisper_reply");
+  const readyChecks = featureStatus(capabilities, "ready_checks");
 
   return (
     <SettingsPage title={t("launcher.settings.notifications.title")} description={t("launcher.settings.notifications.description")}>
@@ -100,6 +102,8 @@ export function NotificationsTab() {
             trailing={
               kind === "whispers" && whisperReply?.available === false ? (
                 <SdkRequirement status={whisperReply} variant="badge" />
+              ) : kind === "ready_checks" && readyChecks?.available === false ? (
+                <SdkRequirement status={readyChecks} variant="badge" />
               ) : null
             }
           />
