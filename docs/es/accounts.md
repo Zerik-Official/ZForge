@@ -31,4 +31,15 @@ Después el launcher:
 3. lee los personajes y los guarda;
 4. entra al mundo con el personaje, reintentando si el cliente vuelve a la lista de personajes.
 
+## Códigos de verificación
+
+Cuando el servidor pide un código durante el inicio de sesión, como el de un autenticador o un PIN, el launcher te lo pide:
+
+- siempre aparece una notificación de Windows con una caja para el código y **Enviar**, también cuando el juego se inicia en segundo plano;
+- con el launcher a la vista, una ventana pide el mismo código, con **Enviar** y **Cancelar inicio de sesión**.
+
+![Código de verificación](assets/auth-code.png)
+
+El código llega al juego como si lo escribieras tú y el inicio de sesión sigue. Las dos se cierran solas en cuanto el código se envía desde cualquiera de ellas o se escribe en el juego. La matriz de seguridad solo se puede responder en el juego, así que el launcher muestra la ventana del juego y te pide que la respondas allí. Los códigos de verificación necesitan WoWControlSDK 2.4.1 o posterior.
+
 Si un paso falla, el motivo aparece bajo el botón Jugar, por ejemplo una contraseña incorrecta, un servidor caído, un personaje que no existe o un mundo que no cargó a tiempo.
