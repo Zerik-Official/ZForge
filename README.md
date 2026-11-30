@@ -42,9 +42,10 @@ ZForge is a desktop launcher for World of Warcraft private server clients (3.3.5
 | `app/src-tauri` | Rust, Tauri 2, Tokio, SQLite (rusqlite), reqwest | Games, settings, accounts, addons, the SDK and the game session, Rich Presence, notifications, updates |
 | `app/src` | React 19, TypeScript, Vite, Tailwind CSS 4, Zustand, Bun | User interface in English and Spanish |
 | [WoWControlSDK](https://github.com/Zerik-Official/WoWControlSDK) | C++ DLL and injector | Live game data and native actions in the 3.3.5a client |
-| Delivery | GitHub Actions, NSIS, Tauri updater | CI on every pull request; signed installer and update manifest on every tag |
+| `web` | React 19, TypeScript, Vite, Tailwind CSS 4, Bun | Website with the features, downloads, releases and documentation |
+| Delivery | GitHub Actions, NSIS, Tauri updater, GitHub Pages | CI on every pull request; signed installer and update manifest on every tag; website on every merge to `main` |
 
-See the [documentation](docs/README.md) for details.
+See the [website](https://zerik-official.github.io/ZForge/) and the [documentation](docs/README.md) for details.
 
 ## Repository structure
 
@@ -55,12 +56,13 @@ ZForge/
 │   ├── src-tauri/             # Rust host (Tauri 2)
 │   ├── public/assets/         # Bundled images
 │   └── scripts/boot/          # 3D boot model generator
+├── web/                       # Website (React, Tailwind CSS), published on GitHub Pages
 ├── docs/
 │   ├── en/                    # English documentation
 │   ├── es/                    # Spanish documentation
 │   ├── releases/              # Release notes, one file per tag
 │   └── themes/example/        # Example theme
-├── .github/workflows/         # CI and release
+├── .github/workflows/         # CI, release and website
 └── LICENSE
 ```
 
