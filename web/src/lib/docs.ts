@@ -122,3 +122,14 @@ export function screenshot(lang: Lang, name: string): string {
 export function docPath(lang: Lang, slug: string): string {
   return `docs/${lang}/${slug}.md`;
 }
+
+/**
+ * Route of a page inside the site.
+ *
+ * @param lang - Language of the page.
+ * @param slug - File name without `.md`; `index` is the root of the language.
+ * @returns A route such as `/docs/es` or `/docs/es/games`.
+ */
+export function docRoute(lang: Lang, slug: string): string {
+  return slug === "index" ? `/docs/${lang}` : `/docs/${lang}/${slug}`;
+}
