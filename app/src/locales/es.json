@@ -154,7 +154,11 @@
         "version": "Versión",
         "versionDescription": "Versión del launcher y commit del que se compiló. Pasa el ratón por el commit para ver su fecha y haz clic para abrirlo en GitHub.",
         "addonAudit": "Analizar los addons al iniciar",
-        "addonAuditDescription": "Revisa en cada arranque los addons instalados: problemas de sus .toc y código que puede mover tus objetos u oro. Si lo desactivas, Addons no muestra los avisos del análisis."
+        "addonAuditDescription": "Revisa en cada arranque los addons instalados: problemas de sus .toc y código que puede mover tus objetos u oro. Si lo desactivas, Addons no muestra los avisos del análisis.",
+        "license": "Licencia",
+        "licenseDescription": "ZForge es de código abierto bajo la Apache License 2.0.",
+        "licenseTitle": "Licencia de ZForge",
+        "licenseIntro": "ZForge es software libre: puedes usarlo, modificarlo y compartirlo bajo la Apache License 2.0, conservando sus avisos."
       },
       "appearance": {
         "title": "Apariencia",
@@ -215,6 +219,15 @@
             "medium": "Monolito 3D equilibrado para la mayoría de equipos.",
             "low": "Monolito 3D con menos detalle, a 30 fotogramas por segundo. Para equipos modestos.",
             "off": "El anillo de runas en lugar del monolito 3D. Para equipos sin aceleración gráfica."
+          },
+          "style": "Pantalla de carga",
+          "styles": {
+            "standard": "Estándar",
+            "monolith": "Monolito 3D"
+          },
+          "styleDescriptions": {
+            "standard": "El anillo de runas que se llena con el arranque. Ligero y funciona en cualquier equipo.",
+            "monolith": "Un monolito rúnico flotante en 3D cuyas runas se encienden con el arranque. Necesita aceleración gráfica."
           }
         }
       },
@@ -589,7 +602,8 @@
             "title": "Hecho para otra versión",
             "description": "Su versión de interfaz no coincide con la del juego. Puede funcionar igual si activas \"Cargar addons desactualizados\"."
           }
-        }
+        },
+        "summaryOne": "1 addon puede mover tus objetos u oro sin avisarte"
       }
     },
     "window": {
