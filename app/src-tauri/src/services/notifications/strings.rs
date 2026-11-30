@@ -58,6 +58,14 @@ pub struct NotificationStrings {
     pub reply: String,
     /// Placeholder of the whisper reply box.
     pub reply_placeholder: String,
+    /// The login server asks for an authenticator code or a PIN.
+    pub auth_code: NotificationText,
+    /// The login server asks for the security matrix, answered in the game.
+    pub auth_matrix: NotificationText,
+    /// Placeholder of the login code box.
+    pub auth_code_placeholder: String,
+    /// "Send" button of the login code box.
+    pub auth_code_send: String,
 }
 
 #[cfg(test)]
