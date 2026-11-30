@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { FaGithub } from "react-icons/fa6";
 import { Link, NavLink, Navigate, useLocation, useParams } from "react-router-dom";
 import { Markdown } from "@/components/Markdown";
+import { NotificationGallery } from "@/components/NotificationDemo";
 import { DOC_PAGES, DOC_TITLES, docImage, docPath, loadDoc } from "@/lib/docs";
 import { REPOSITORY_URL } from "@/lib/github";
 import { fill, useLang, type Lang } from "@/lib/i18n";
@@ -130,6 +131,7 @@ export function Docs() {
               resolveLink={(href) => resolveDocLink(lang, href) ?? repositoryLink(lang, href)}
               resolveImage={(src) => docImage(lang, src)}
             />
+            {slug === "notifications" ? <NotificationGallery /> : null}
             <a
               href={`${REPOSITORY_URL}/blob/main/${docPath(lang, slug)}`}
               target="_blank"
