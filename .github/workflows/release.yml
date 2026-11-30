@@ -1,8 +1,9 @@
 name: Release
 
 # Pushing a tag such as v0.0.1 builds the signed NSIS installer and publishes it with the
-# updater manifest (latest.json). The notes come from docs/releases/<tag>.md, followed by
-# the pull requests GitHub lists for the tag.
+# updater manifest (latest.json). The notes come from docs/releases/en/<tag>.md, followed by
+# the pull requests GitHub lists for the tag; docs/releases/es/<tag>.md is the Spanish copy
+# the website shows.
 
 on:
   push:
@@ -33,10 +34,12 @@ jobs:
             Write-Error "package.json is at $($package.version), but the tag is $tag"
             exit 1
           }
-          $notes = "docs/releases/$tag.md"
-          if (-not (Test-Path $notes)) {
-            Write-Error "Missing release notes: $notes"
-            exit 1
+          foreach ($lang in "en", "es") {
+            $notes = "docs/releases/$lang/$tag.md"
+            if (-not (Test-Path $notes)) {
+              Write-Error "Missing release notes: $notes"
+              exit 1
+            }
           }
 
       - uses: oven-sh/setup-bun@v2
@@ -59,8 +62,13 @@ jobs:
         run: |
           $tag = "${{ github.ref_name }}"
           $version = $tag.TrimStart("v")
-          gh release create $tag --draft --title "ZForge $version" --notes-file "docs/releases/$tag.md" --generate-notes
-          $id = gh api "repos/${{ github.repository }}/releases" --jq ".[] | select(.tag_name == `"$tag`") | .id"
+          # Create the draft through the API, which returns its id: a draft is not listed
+          # under its tag right away. The notes file goes first, then the generated notes.
+          $id = gh api "repos/${{ github.repository }}/releases" -f tag_name=$tag -f name="ZForge $version" -F draft=true -F generate_release_notes=true -F "body=@docs/releases/en/$tag.md" --jq .id
+          if (-not $id) {
+            Write-Error "The draft release for $tag could not be created"
+            exit 1
+          }
           "id=$id" >> $env:GITHUB_OUTPUT
 
       - name: Build and upload the signed installer
@@ -81,4 +89,12 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release edit "${{ github.ref_name }}" --draft=false --latest
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $assets = gh api "repos/${{ github.repository }}/releases/${{ steps.draft.outputs.id }}/assets" | ConvertFrom-Json
+          $names = @($assets | ForEach-Object { $_.name })
+          if (-not ($names -contains "latest.json") -or -not ($names | Where-Object { $_ -like "*-setup.exe" })) {
+            Write-Error "The release for $tag is missing the installer or latest.json: $($names -join ', ')"
+            exit 1
+          }
+          gh release edit $tag --draft=false --latest

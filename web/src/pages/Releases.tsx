@@ -4,8 +4,13 @@ import { Markdown } from "@/components/Markdown";
 import { useLang } from "@/lib/i18n";
 import { usePageMeta } from "@/lib/seo";
 import { fetchReleases, formatDate, formatSize, installerOf, type Loaded, type Release } from "@/lib/github";
+import { releaseNotes } from "@/lib/releaseNotes";
 
-/** Every published release, newest first, with its notes rendered from Markdown and its installer. */
+/**
+ * Every published release, newest first, with its installer and its notes rendered from
+ * Markdown: the repository copy in the language of the site, or the GitHub notes when the
+ * repository has none for that tag.
+ */
 export function Releases() {
   const { lang, m } = useLang();
   usePageMeta({ title: m.releases.title, description: m.seo.releasesDescription, path: "/releases", lang });
@@ -42,6 +47,7 @@ export function Releases() {
         <ol className="flex flex-col">
           {releases.data.map((release, index) => {
             const installer = installerOf(release);
+            const notes = releaseNotes(lang, release.tag_name) ?? release.body;
             return (
               <li key={release.id} className="border-t border-white/8">
                 <article aria-labelledby={`release-${release.id}`} className="grid gap-6 py-12 md:grid-cols-[11rem_1fr]">
@@ -62,7 +68,7 @@ export function Releases() {
                     ) : null}
                   </header>
                   <div className="flex min-w-0 flex-col gap-6">
-                    {release.body ? <Markdown source={release.body} /> : null}
+                    {notes ? <Markdown source={notes} /> : null}
                     <div className="flex flex-wrap items-center gap-3">
                       {installer ? (
                         <a

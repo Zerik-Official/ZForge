@@ -54,14 +54,14 @@ El workflow `CI` las ejecuta todas en cada pull request y push a `dev` y `main`:
 ## Releases
 
 1. Pon la versión en `app/src-tauri/tauri.conf.json`, `app/src-tauri/Cargo.toml` y `app/package.json`.
-2. Escribe las notas en `docs/releases/v<versión>.md`.
+2. Escribe las notas en `docs/releases/en/v<versión>.md` y su copia en español en `docs/releases/es/v<versión>.md`.
 3. Fusiona `dev` en `main` y sube la tag `v<versión>`.
 
-El workflow `Release` se detiene si faltan las notas o si alguna versión no coincide con la tag. Si no, crea la release con las notas seguidas de la lista de pull requests, compila con `tauri-action` el instalador NSIS firmado para el actualizador, sube `latest.json` y publica la release como la última. Necesita los secrets `TAURI_SIGNING_PRIVATE_KEY` y `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` y la variable `ZFORGE_DISCORD_CLIENT_ID`.
+El workflow `Release` se detiene si falta alguna de las dos copias de las notas o si alguna versión no coincide con la tag. Si no, crea la release con las notas en inglés seguidas de la lista de pull requests, compila con `tauri-action` el instalador NSIS firmado para el actualizador, sube `latest.json` y publica la release como la última. Necesita los secrets `TAURI_SIGNING_PRIVATE_KEY` y `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` y la variable `ZFORGE_DISCORD_CLIENT_ID`.
 
 ## Sitio web
 
-`web/` es el sitio público, un proyecto de Bun aparte junto a `app/`: React, Vite, Tailwind CSS y react-icons. Muestra las funciones con capturas del launcher, descarga la última release, lista cada release con sus notas y dibuja el Markdown de `docs/en` y `docs/es` con sus imágenes y diagramas. La documentación se lee de `docs/` al compilar, así que se escribe una sola vez.
+`web/` es el sitio público, un proyecto de Bun aparte junto a `app/`: React, Vite, Tailwind CSS y react-icons. Muestra las funciones con capturas del launcher, descarga la última release, lista cada release con sus notas en el idioma del sitio (desde `docs/releases`) y dibuja el Markdown de `docs/en` y `docs/es` con sus imágenes y diagramas. La documentación se lee de `docs/` al compilar, así que se escribe una sola vez.
 
 ```bash
 cd web
