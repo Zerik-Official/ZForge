@@ -48,6 +48,6 @@ jobs:
 
       - name: Check the generated files
         run: |
-          for file in index.html 404.html robots.txt sitemap.xml og-image.png; do
+          for file in index.html 404.html robots.txt sitemap.xml og-image.png favicon.ico; do
             test -s "dist/$file" || { echo "::error::dist/$file is missing"; exit 1; }
           done
