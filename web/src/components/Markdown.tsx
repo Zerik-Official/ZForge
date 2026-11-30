@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { Mermaid } from "./Mermaid";
+import { ZoomImage } from "./ZoomImage";
 
 /** Props of {@link Markdown}. */
 interface MarkdownProps {
@@ -17,7 +18,12 @@ interface MarkdownProps {
 /** Links that leave the site. */
 const EXTERNAL = /^(https?:|mailto:)/i;
 
-/** GitHub flavored Markdown with heading anchors, Mermaid diagrams and site links. */
+/**
+ * GitHub flavored Markdown with heading anchors, Mermaid diagrams, site links and images that
+ * open in the full screen viewer.
+ *
+ * @param props - The Markdown and how to resolve its relative links and images.
+ */
 export function Markdown({ source, resolveLink, resolveImage }: MarkdownProps) {
   const components: Components = {
     a({ href = "", children }) {
@@ -41,7 +47,7 @@ export function Markdown({ source, resolveLink, resolveImage }: MarkdownProps) {
     },
     img({ src = "", alt = "" }) {
       const resolved = typeof src === "string" && !EXTERNAL.test(src) ? (resolveImage?.(src) ?? src) : src;
-      return <img src={resolved as string} alt={alt} loading="lazy" decoding="async" />;
+      return <ZoomImage src={resolved as string} alt={alt} loading="lazy" decoding="async" />;
     },
     code({ className, children }) {
       const language = /language-(\w+)/.exec(className ?? "")?.[1];
