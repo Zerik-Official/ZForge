@@ -48,3 +48,5 @@ La pestaña SDK instala, actualiza y repara WoWControlSDK, con el tamaño de la 
 | Archivos sin verificar | No se pudo leer la release ni ahora ni antes; no se bloquea nada |
 
 Jugar con archivos distintos pregunta antes. La lista de funciones muestra qué funciones del launcher activa cada versión del SDK.
+
+![Funciones del SDK](assets/sdk-features.png)
