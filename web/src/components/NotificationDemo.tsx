@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import type { IconType } from "react-icons";
-import { FaComment, FaDungeon, FaFlag, FaUserCheck, FaUserGroup, FaWandMagicSparkles } from "react-icons/fa6";
+import { FaCircleCheck, FaComment, FaDungeon, FaFlag, FaKey, FaUserCheck, FaUserGroup, FaWandMagicSparkles } from "react-icons/fa6";
 import { useLang } from "@/lib/i18n";
 import { SAMPLES, type SampleId } from "@/lib/notifications";
 import { homeScreen } from "@/lib/screens";
@@ -15,6 +15,8 @@ const ICONS: Record<SampleId, IconType> = {
   summon: FaWandMagicSparkles,
   friend: FaUserCheck,
   battleground: FaFlag,
+  readyCheck: FaCircleCheck,
+  authCode: FaKey,
 };
 
 /**
