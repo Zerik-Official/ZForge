@@ -14,7 +14,7 @@ const PORTRAITS = import.meta.glob("../assets/portraits/*.webp", { eager: true, 
 type Messages = ReturnType<typeof useLang>["m"];
 
 /** Kinds of sample notification. */
-export type SampleId = "whisper" | "invite" | "proposal" | "summon" | "friend" | "battleground";
+export type SampleId = "whisper" | "invite" | "proposal" | "summon" | "friend" | "battleground" | "readyCheck" | "authCode";
 
 /** Buttons a notification can carry, by their key in the texts. */
 export type ToastButton = keyof Messages["notifications"]["buttons"];
@@ -27,20 +27,22 @@ export interface SampleSpec {
   portrait?: string;
   /** Name of the player, used in the answer of a whisper. */
   name?: string;
-  /** Whether it has the reply box of whispers. */
-  reply?: boolean;
+  /** Text box of the notification: the reply of whispers or the login code. */
+  input?: "reply" | "code";
   /** Buttons in the order Windows shows them. */
   buttons: ToastButton[];
 }
 
 /** The sample events, in the order they are offered. */
 export const SAMPLES: SampleSpec[] = [
-  { id: "whisper", portrait: "4-1", name: "Kaelyra", reply: true, buttons: ["reply"] },
+  { id: "whisper", portrait: "4-1", name: "Kaelyra", input: "reply", buttons: ["reply"] },
   { id: "invite", portrait: "2-0", buttons: ["accept", "decline"] },
   { id: "proposal", buttons: ["enter", "leaveQueue"] },
   { id: "summon", portrait: "10-1", buttons: ["accept", "decline"] },
   { id: "friend", portrait: "4-1", buttons: [] },
   { id: "battleground", buttons: ["enter", "leaveQueue"] },
+  { id: "readyCheck", portrait: "2-0", buttons: ["ready", "notReady"] },
+  { id: "authCode", input: "code", buttons: ["send"] },
 ];
 
 /**

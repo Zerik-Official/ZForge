@@ -91,4 +91,18 @@ export interface SessionSnapshot {
   last_error: string | null;
   /** Why the automatic login or entering the world failed, while the game runs. */
   login_error: string | null;
+  /** Code the login server asks for, while its dialog is open (SDK 2.4.1+). */
+  auth_challenge: AuthChallenge | null;
+}
+
+/** Kind of code the login server asks for; a matrix is only answered in the game. */
+export type AuthCodeKind = "token" | "pin" | "matrix";
+
+/** A code the login server asks for during the login. */
+export interface AuthChallenge {
+  kind: AuthCodeKind;
+  /** Fewest digits a PIN accepts. */
+  min_digits: number | null;
+  /** Most digits a PIN accepts. */
+  max_digits: number | null;
 }

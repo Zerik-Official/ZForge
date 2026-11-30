@@ -31,4 +31,15 @@ The launcher then:
 3. reads the characters and saves them;
 4. enters the world with the character, retrying when the client goes back to the character list.
 
+## Verification codes
+
+When the server asks for a code during the login, such as the code of an authenticator or a PIN, the launcher asks you for it:
+
+- a Windows notification with a code box and **Send** always appears, also when the game starts in the background;
+- with the launcher on screen, a window asks for the same code, with **Send** and **Cancel login**.
+
+![Verification code](assets/auth-code.png)
+
+The code goes to the game as if you typed it, and the login goes on. Both close by themselves once the code is sent from either one or typed in the game. A security matrix can only be answered in the game, so the launcher shows the game window and asks you to answer it there. Verification codes need WoWControlSDK 2.4.1 or newer.
+
 When a step fails, the reason is shown under the Play button, for example a wrong password, a server that is down, a character that does not exist or a world that did not load in time.

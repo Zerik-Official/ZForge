@@ -184,6 +184,8 @@ pub struct NotificationSettings {
     pub duels: bool,
     /// Battlegrounds and arenas ready, with Enter and Leave queue.
     pub battlegrounds: bool,
+    /// Ready checks of the group leader, with Ready and Not ready (SDK 2.5+).
+    pub ready_checks: bool,
 }
 
 impl Default for NotificationSettings {
@@ -199,6 +201,7 @@ impl Default for NotificationSettings {
             trades: true,
             duels: true,
             battlegrounds: true,
+            ready_checks: true,
         }
     }
 }

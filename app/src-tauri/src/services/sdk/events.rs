@@ -71,6 +71,40 @@ pub struct LoadingBackground {
     pub has_wide_screen: bool,
 }
 
+/// Kind of code the login server asks for (SDK 2.4+).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AuthCodeKind {
+    /// Authenticator code typed as digits.
+    Token,
+    /// PIN typed on a keypad whose digits move.
+    Pin,
+    /// Security matrix; it can only be answered in the game.
+    Matrix,
+}
+
+impl AuthCodeKind {
+    fn from_wire(kind: &str) -> Option<Self> {
+        match kind {
+            "token" => Some(Self::Token),
+            "pin" => Some(Self::Pin),
+            "matrix" => Some(Self::Matrix),
+            _ => None,
+        }
+    }
+}
+
+/// A code the login server asks for, while its dialog is open (SDK 2.4+).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct AuthChallenge {
+    /// Kind of code.
+    pub kind: AuthCodeKind,
+    /// Fewest digits a PIN accepts.
+    pub min_digits: Option<u8>,
+    /// Most digits a PIN accepts.
+    pub max_digits: Option<u8>,
+}
+
 /// An event received from the SDK.
 #[derive(Debug, Clone, PartialEq)]
 pub enum SdkEvent {
@@ -78,6 +112,11 @@ pub enum SdkEvent {
     ScreenChanged(ClientScreen),
     /// The realm list window opened (`true`) or closed (`false`) (SDK 2.4+).
     RealmList(bool),
+    /// The login server asks for a code (SDK 2.4+).
+    AuthChallenge(AuthChallenge),
+    /// The code dialog closed: a code was sent, the login was cancelled or the
+    /// server stopped waiting (SDK 2.4+).
+    AuthChallengeClosed,
     /// A loading screen appeared; map and background are only sent by SDK 1.2+.
     LoadingStarted {
         /// Map being loaded.
@@ -118,6 +157,17 @@ impl SdkEvent {
     pub fn parse(line: &str) -> Option<Self> {
         let wire: WireEvent = serde_json::from_str(line).ok()?;
         let number = |key: &str| wire.args.get(key).and_then(serde_json::Value::as_f64);
+        let digits = |key: &str| {
+            wire.args
+                .get(key)
+                .and_then(serde_json::Value::as_u64)
+                .and_then(|value| u8::try_from(value).ok())
+        };
+        let challenge = wire
+            .args
+            .get("type")
+            .and_then(serde_json::Value::as_str)
+            .and_then(AuthCodeKind::from_wire);
         Some(match wire.event.as_str() {
             "client.screenChanged" => Self::ScreenChanged(ClientScreen::from_code(
                 wire.args
@@ -131,6 +181,12 @@ impl SdkEvent {
             )),
             "client.realmListOpened" => Self::RealmList(true),
             "client.realmListClosed" => Self::RealmList(false),
+            "client.authChallenge" if challenge.is_some() => Self::AuthChallenge(AuthChallenge {
+                kind: challenge?,
+                min_digits: digits("minDigits"),
+                max_digits: digits("maxDigits"),
+            }),
+            "client.authChallengeClosed" => Self::AuthChallengeClosed,
             "loading.startup" => Self::LoadingStarted {
                 map_id: wire.args.get("mapId").and_then(serde_json::Value::as_i64),
                 background: wire
@@ -273,6 +329,28 @@ mod tests {
         assert_eq!(
             SdkEvent::parse(r#"{"event":"client.realmListOpened","args":{"realms":[]}}"#),
             Some(SdkEvent::RealmList(true))
+        );
+        assert_eq!(
+            SdkEvent::parse(
+                r#"{"event":"client.authChallenge","args":{"type":"pin","minDigits":4,"maxDigits":10}}"#
+            ),
+            Some(SdkEvent::AuthChallenge(AuthChallenge {
+                kind: AuthCodeKind::Pin,
+                min_digits: Some(4),
+                max_digits: Some(10),
+            }))
+        );
+        assert_eq!(
+            SdkEvent::parse(r#"{"event":"client.authChallenge","args":{"type":"token"}}"#),
+            Some(SdkEvent::AuthChallenge(AuthChallenge {
+                kind: AuthCodeKind::Token,
+                min_digits: None,
+                max_digits: None,
+            }))
+        );
+        assert_eq!(
+            SdkEvent::parse(r#"{"event":"client.authChallengeClosed","args":{"type":"token"}}"#),
+            Some(SdkEvent::AuthChallengeClosed)
         );
         assert_eq!(SdkEvent::parse("not json"), None);
     }

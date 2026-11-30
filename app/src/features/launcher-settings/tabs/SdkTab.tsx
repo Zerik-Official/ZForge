@@ -27,6 +27,8 @@ const FEATURES: { feature: Feature; icon: string }[] = [
   { feature: "hidden_start", icon: "fa-eye-slash" },
   { feature: "glue_screens", icon: "fa-earth-europe" },
   { feature: "player_portraits", icon: "fa-id-badge" },
+  { feature: "login_codes", icon: "fa-key" },
+  { feature: "ready_checks", icon: "fa-circle-check" },
 ];
 
 function cleanVersion(version: string | null | undefined): string {

@@ -11,6 +11,16 @@ export class SessionApi {
   launchGame(gameId: string, choice?: LaunchChoice): Promise<void> {
     return call("launch_game", { gameId, choice: choice ?? null });
   }
+
+  /** Send the code the login server asks for; the login goes on with it. */
+  submitAuthCode(code: string): Promise<void> {
+    return call("submit_auth_code", { code });
+  }
+
+  /** Close the code dialog and cancel the login. */
+  cancelAuth(): Promise<void> {
+    return call("cancel_auth");
+  }
 }
 
 export const sessionApi = new SessionApi();

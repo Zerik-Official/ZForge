@@ -399,7 +399,7 @@
       },
       "notifications": {
         "title": "Notificaciones de Windows",
-        "description": "Recibe una notificación de Windows cuando pase algo en el juego mientras haces otra cosa. Las invitaciones, invocaciones, grupos del Buscador de mazmorras, comercios, duelos y campos de batalla se pueden responder desde la propia notificación.",
+        "description": "Recibe una notificación de Windows cuando pase algo en el juego mientras haces otra cosa. Las invitaciones, invocaciones, grupos del Buscador de mazmorras, comercios, duelos, campos de batalla y comprobaciones de listos se pueden responder desde la propia notificación.",
         "enable": "Mostrar notificaciones de Windows",
         "enableDescription": "Solo mientras haya un juego lanzado desde ZForge con el SDK.",
         "onlyWhenUnfocused": "Solo cuando el juego está en segundo plano",
@@ -437,6 +437,10 @@
           "battlegrounds": {
             "label": "Campos de batalla y arenas",
             "description": "Entra o abandona la cola cuando la partida está lista."
+          },
+          "ready_checks": {
+            "label": "Comprobaciones de listos",
+            "description": "Responde Listo o No listo cuando el líder del grupo comprueba quién está listo, con un aviso si está por terminar."
           }
         }
       },
@@ -810,6 +814,22 @@
       "sdk_unavailable": "El SDK no respondió durante el inicio de sesión.",
       "unknown_error": "El inicio de sesión automático falló.",
       "returned_to_character_list": "El personaje volvió a la lista de personajes tres veces después de entrar al mundo."
+    },
+    "authCode": {
+      "title": "Código de verificación",
+      "subtitle": "El servidor lo pide para terminar de iniciar sesión",
+      "token": "Escribe el código de tu autenticador.",
+      "pin": "Escribe tu PIN. Se pulsa en el teclado del juego por ti.",
+      "matrix": "El servidor pide la matriz de seguridad, que solo se puede responder en la ventana del juego.",
+      "placeholder": "Código",
+      "digits": "Solo números, de {min} a {max} cifras.",
+      "send": "Enviar",
+      "sending": "Enviando…",
+      "cancel": "Cancelar inicio de sesión",
+      "close": "Cerrar",
+      "invalid": "El código debe tener de {min} a {max} cifras.",
+      "failed": "No se pudo enviar el código. Inténtalo de nuevo o escríbelo en el juego.",
+      "cancelFailed": "No se pudo cancelar el inicio de sesión."
     }
   },
   "capabilities": {
@@ -855,6 +875,14 @@
       "player_portraits": {
         "label": "Retratos en las notificaciones",
         "description": "Muestra el retrato de la raza de quien te susurra, invita, invoca, comercia o reta a duelo."
+      },
+      "login_codes": {
+        "label": "Códigos de verificación",
+        "description": "Escribe el código del autenticador o el PIN que pide el servidor desde una notificación o desde el launcher."
+      },
+      "ready_checks": {
+        "label": "Comprobaciones de listos",
+        "description": "Responde a la comprobación de listos del líder desde una notificación, con un aviso antes de que termine."
       }
     }
   },
@@ -1011,6 +1039,22 @@
       "title": "Arena {size}c{size} lista",
       "body": "{map}"
     },
+    "readyCheck": {
+      "title": "¿Estás listo?",
+      "body": "{name} comprueba quién está listo. Tienes {seconds} s para responder."
+    },
+    "readyCheckExpiring": {
+      "title": "Quedan {seconds} s para responder",
+      "body": "{name} sigue esperando tu respuesta, o saldrás como ausente."
+    },
+    "authCode": {
+      "title": "Código de verificación",
+      "body": "El servidor pide tu código para terminar de iniciar sesión."
+    },
+    "authMatrix": {
+      "title": "Matriz de seguridad",
+      "body": "El servidor pide la matriz de seguridad. Respóndela en la ventana del juego."
+    },
     "roles": {
       "TANK": "Tanque",
       "HEALER": "Sanador",
@@ -1021,9 +1065,13 @@
       "decline": "Rechazar",
       "enter": "Entrar",
       "leaveQueue": "Abandonar cola",
-      "reply": "Responder"
+      "reply": "Responder",
+      "send": "Enviar",
+      "ready": "Listo",
+      "notReady": "No listo"
     },
-    "replyPlaceholder": "Escribe una respuesta"
+    "replyPlaceholder": "Escribe una respuesta",
+    "authCodePlaceholder": "Escribe el código"
   },
   "home": {
     "launch": {

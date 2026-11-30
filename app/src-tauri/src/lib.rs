@@ -178,6 +178,8 @@ pub fn run() -> tauri::Result<()> {
             commands::servers::add_custom_realm,
             commands::session::get_session,
             commands::session::launch_game,
+            commands::session::submit_auth_code,
+            commands::session::cancel_auth,
             commands::presence::set_presence_strings,
             commands::presence::preview_presence,
             commands::presence::get_presence_assets,
