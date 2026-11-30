@@ -54,14 +54,14 @@ The `CI` workflow runs all of them on every pull request and push to `dev` and `
 ## Releases
 
 1. Set the version in `app/src-tauri/tauri.conf.json`, `app/src-tauri/Cargo.toml` and `app/package.json`.
-2. Write the notes in `docs/releases/v<version>.md`.
+2. Write the notes in `docs/releases/en/v<version>.md` and their Spanish copy in `docs/releases/es/v<version>.md`.
 3. Merge `dev` into `main` and push the tag `v<version>`.
 
-The `Release` workflow stops when the notes are missing or a version does not match the tag. Otherwise it creates the release with the notes followed by the list of pull requests, builds the NSIS installer signed for the updater with `tauri-action`, uploads `latest.json` and publishes the release as the latest. It needs the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets and the `ZFORGE_DISCORD_CLIENT_ID` variable.
+The `Release` workflow stops when either copy of the notes is missing or a version does not match the tag. Otherwise it creates the release with the English notes followed by the list of pull requests, builds the NSIS installer signed for the updater with `tauri-action`, uploads `latest.json` and publishes the release as the latest. It needs the `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets and the `ZFORGE_DISCORD_CLIENT_ID` variable.
 
 ## Website
 
-`web/` is the public site, a separate Bun project next to `app/`: React, Vite, Tailwind CSS and react-icons. It shows the features with launcher screenshots, downloads the latest release, lists every release with its notes, and renders the Markdown of `docs/en` and `docs/es` with their images and diagrams. The documentation is read from `docs/` at build time, so it is written once.
+`web/` is the public site, a separate Bun project next to `app/`: React, Vite, Tailwind CSS and react-icons. It shows the features with launcher screenshots, downloads the latest release, lists every release with its notes in the language of the site (from `docs/releases`), and renders the Markdown of `docs/en` and `docs/es` with their images and diagrams. The documentation is read from `docs/` at build time, so it is written once.
 
 ```bash
 cd web
