@@ -2,13 +2,14 @@ import { useEffect } from "react";
 import { FaWindows } from "react-icons/fa6";
 import { Link, useLocation } from "react-router-dom";
 import { DownloadPanel } from "@/components/DownloadPanel";
+import { NotificationDemo } from "@/components/NotificationDemo";
 import { ScreenStage } from "@/components/ScreenStage";
 import { TiltShot } from "@/components/TiltShot";
 import { screenshot } from "@/lib/docs";
 import { useLang } from "@/lib/i18n";
 import { usePageMeta } from "@/lib/seo";
 
-/** Home page: the hero with the expansion deck, the features and the download. */
+/** Home page: the hero with the expansion deck, the features, the notifications demo and the download. */
 export function Home() {
   const { lang, m } = useLang();
   const { hash } = useLocation();
@@ -90,6 +91,8 @@ export function Home() {
           </section>
         </div>
       </section>
+
+      <NotificationDemo />
 
       <DownloadPanel />
     </>
