@@ -47,6 +47,11 @@ const en = {
         image: "launch",
       },
       {
+        title: "Two-step codes without the game window",
+        body: "When the server asks for your authenticator code or PIN, a notification with a code box appears, even if the game started hidden, and the launcher asks for it too when it is on screen. Type it once and the login goes on.",
+        image: "auth-code",
+      },
+      {
         title: "Addons you can trust",
         body: "Turn addons on and off for the whole account or a single character, install zips and delete folders. On every start ZForge reads their code and points at anything that could delete items, move your gold or run code sent by other players.",
         image: "addons",
@@ -58,7 +63,7 @@ const en = {
       },
       {
         title: "Notifications you can answer",
-        body: "Whispers, group invitations, summons, Dungeon Finder, trades, duels and battlegrounds reach you as Windows notifications while the game is in the background. Reply to a whisper or accept an invitation without opening the game.",
+        body: "Whispers, group invitations, summons, Dungeon Finder, trades, duels, battlegrounds and ready checks reach you as Windows notifications while the game is in the background. Reply to a whisper, accept an invitation or answer a ready check without opening the game, with a reminder before it runs out.",
         image: "notifications",
       },
       {
@@ -85,11 +90,13 @@ const en = {
     desktop: "Windows desktop with the game in the background",
     sent: "Sent to the game: {answer}",
     replied: "Reply sent to {name}: {text}",
+    codeSent: "Code sent to the game. The login goes on.",
     again: "Show it again",
     docsTitle: "How they look",
-    docsLead: "These are the notifications as Windows shows them. Try the buttons and the reply box.",
-    buttons: { accept: "Accept", decline: "Decline", enter: "Enter", leaveQueue: "Leave queue", reply: "Reply" },
+    docsLead: "These are the notifications as Windows shows them. Try the buttons, the reply box and the code box.",
+    buttons: { accept: "Accept", decline: "Decline", enter: "Enter", leaveQueue: "Leave queue", reply: "Reply", ready: "Ready", notReady: "Not ready", send: "Send" },
     replyPlaceholder: "Type a reply",
+    codePlaceholder: "Type the code",
     samples: {
       whisper: { label: "Whisper", title: "Kaelyra whispers", body: "Are you coming to the raid tonight? We start at 21:00." },
       invite: { label: "Group invitation", title: "Group invitation", body: "Brokhan invites you to a group" },
@@ -97,6 +104,8 @@ const en = {
       summon: { label: "Summon", title: "Summon", body: "Velinde wants to summon you to Dalaran" },
       friend: { label: "Friend online", title: "Kaelyra is online", body: "Level 80 Druid · Dalaran" },
       battleground: { label: "Battleground", title: "Warsong Gulch is ready", body: "Enter the battleground before the invitation expires" },
+      readyCheck: { label: "Ready check", title: "Are you ready?", body: "Brokhan is checking who is ready. You have 35 s to answer." },
+      authCode: { label: "Verification code", title: "Verification code", body: "The server asks for your code to finish logging in." },
     },
   },
   download: {
@@ -191,6 +200,11 @@ const es: Messages = {
         image: "launch",
       },
       {
+        title: "Códigos en dos pasos sin la ventana del juego",
+        body: "Cuando el servidor pide el código de tu autenticador o tu PIN, aparece una notificación con una caja para escribirlo, aunque el juego se iniciara oculto, y el launcher también te lo pide si está a la vista. Escríbelo una vez y el inicio de sesión sigue.",
+        image: "auth-code",
+      },
+      {
         title: "Addons en los que puedes confiar",
         body: "Activa y desactiva addons para toda la cuenta o para un solo personaje, instala zips y borra carpetas. En cada inicio ZForge lee su código y señala lo que podría borrar objetos, mover tu oro o ejecutar código enviado por otros jugadores.",
         image: "addons",
@@ -202,7 +216,7 @@ const es: Messages = {
       },
       {
         title: "Notificaciones que puedes responder",
-        body: "Susurros, invitaciones a grupo, invocaciones, buscador de mazmorras, comercios, duelos y campos de batalla te llegan como notificaciones de Windows mientras el juego está en segundo plano. Responde un susurro o acepta una invitación sin abrir el juego.",
+        body: "Susurros, invitaciones a grupo, invocaciones, buscador de mazmorras, comercios, duelos, campos de batalla y comprobaciones de listos te llegan como notificaciones de Windows mientras el juego está en segundo plano. Responde un susurro, acepta una invitación o contesta a una comprobación de listos sin abrir el juego, con un aviso antes de que se acabe el tiempo.",
         image: "notifications",
       },
       {
@@ -229,11 +243,13 @@ const es: Messages = {
     desktop: "Escritorio de Windows con el juego en segundo plano",
     sent: "Enviado al juego: {answer}",
     replied: "Respuesta enviada a {name}: {text}",
+    codeSent: "Código enviado al juego. El inicio de sesión sigue.",
     again: "Mostrarla de nuevo",
     docsTitle: "Cómo se ven",
-    docsLead: "Así muestra Windows las notificaciones. Prueba los botones y el cuadro de respuesta.",
-    buttons: { accept: "Aceptar", decline: "Rechazar", enter: "Entrar", leaveQueue: "Abandonar cola", reply: "Responder" },
+    docsLead: "Así muestra Windows las notificaciones. Prueba los botones, el cuadro de respuesta y el del código.",
+    buttons: { accept: "Aceptar", decline: "Rechazar", enter: "Entrar", leaveQueue: "Abandonar cola", reply: "Responder", ready: "Listo", notReady: "No listo", send: "Enviar" },
     replyPlaceholder: "Escribe una respuesta",
+    codePlaceholder: "Escribe el código",
     samples: {
       whisper: { label: "Susurro", title: "Kaelyra te susurra", body: "¿Vienes a la banda esta noche? Empezamos a las 21:00." },
       invite: { label: "Invitación a grupo", title: "Invitación a grupo", body: "Brokhan te invita a su grupo" },
@@ -241,6 +257,8 @@ const es: Messages = {
       summon: { label: "Invocación", title: "Invocación", body: "Velinde quiere invocarte a Dalaran" },
       friend: { label: "Amigo conectado", title: "Kaelyra se ha conectado", body: "Nivel 80 Druida · Dalaran" },
       battleground: { label: "Campo de batalla", title: "Garganta Grito de Guerra está listo", body: "Entra en el campo de batalla antes de que caduque la invitación" },
+      readyCheck: { label: "Comprobación de listos", title: "¿Estás listo?", body: "Brokhan comprueba quién está listo. Tienes 35 s para responder." },
+      authCode: { label: "Código de verificación", title: "Código de verificación", body: "El servidor pide tu código para terminar de iniciar sesión." },
     },
   },
   download: {
