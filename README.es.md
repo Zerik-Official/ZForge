@@ -61,7 +61,7 @@ ZForge/
 │   ├── en/                    # Documentación en inglés
 │   ├── es/                    # Documentación en español
 │   ├── releases/              # Notas de versión, un archivo por tag
-│   └── themes/example/        # Tema de ejemplo
+│   └── themes/                # Temas de ejemplo (forge, example)
 ├── .github/workflows/         # CI, release y sitio web
 └── LICENSE
 ```
