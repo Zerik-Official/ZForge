@@ -41,6 +41,7 @@ export function GameCard({ game, onEdit, onRemove, onShortcut }: GameCardProps) 
 
   return (
     <div
+      data-zf="games.card"
       className="group flex w-42 flex-col items-center gap-3"
       onMouseMove={handleMove}
       onMouseEnter={() => setHover(true)}
