@@ -19,6 +19,7 @@ pub mod settings_schema;
 pub mod shortcuts;
 pub mod startup;
 pub mod system;
+pub mod theme_css;
 pub mod themes;
 pub mod tray;
 pub mod updater;
