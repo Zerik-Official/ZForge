@@ -4,6 +4,8 @@ A theme changes how ZForge looks and sounds. It can recolor the launcher and loa
 
 The launcher ships no game assets. A theme brings its own images, fonts and sounds; images can be the game's own `.blp` textures.
 
+The [theme editor](https://zerik-official.github.io/ZForge/theme-editor) on the website builds themes without writing JSON: pick any part of a preview of the launcher, change its look, add images, sounds and hooks, and export a zip ready to import. It also opens existing theme zips.
+
 ## Installing
 
 - **Import**: Settings → Appearance → *Import .zip*. The zip must contain `theme.json` at its root or inside a single top folder. A theme with the same `id` is replaced.
