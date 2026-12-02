@@ -1,0 +1,60 @@
+{
+  "sidebar": {
+    "background": { "image": { "file": "images/leather.png", "size": "256px 256px", "repeat": "repeat" } }
+  },
+  "sidebar.item": {
+    "states": {
+      "hover": { "color": "#f3dc9a" },
+      "selected": {
+        "background": { "color": "rgba(200, 162, 74, 0.18)" },
+        "color": "#f3dc9a",
+        "border": "1px solid rgba(200, 162, 74, 0.45)"
+      }
+    }
+  },
+  "sidebar.subitem": {
+    "states": { "selected": { "color": "#f3dc9a", "background": { "color": "rgba(200, 162, 74, 0.12)" } } }
+  },
+  "home.play": {
+    "background": { "frame": { "file": "images/button.png", "slice": [14, 18, 14, 18], "border": [14, 18, 14, 18] } },
+    "color": "#f3dc9a",
+    "textTransform": "uppercase",
+    "letterSpacing": "0.08em",
+    "textShadow": "0 1px 2px rgba(0, 0, 0, 0.8)",
+    "states": {
+      "hover": { "background": { "frame": { "file": "images/button-hover.png", "slice": [14, 18, 14, 18], "border": [14, 18, 14, 18] } } },
+      "active": { "transform": "translateY(1px)" }
+    },
+    "variants": {
+      "glow": { "shadow": "0 0 36px rgba(243, 220, 154, 0.6)" }
+    }
+  },
+  "home.dock.item": {
+    "states": { "selected": { "border": "2px solid #c8a24a" } }
+  },
+  "button.primary": {
+    "background": { "frame": { "file": "images/button.png", "slice": [14, 18, 14, 18], "border": [7, 9, 7, 9] } },
+    "color": "#f3dc9a",
+    "textShadow": "0 1px 2px rgba(0, 0, 0, 0.8)",
+    "states": {
+      "hover": { "background": { "frame": { "file": "images/button-hover.png", "slice": [14, 18, 14, 18], "border": [7, 9, 7, 9] } } }
+    }
+  },
+  "button.secondary": {
+    "border": "1px solid rgba(200, 162, 74, 0.35)",
+    "states": { "hover": { "border": "1px solid rgba(200, 162, 74, 0.7)" } }
+  },
+  "input": {
+    "border": "1px solid rgba(200, 162, 74, 0.3)",
+    "states": { "focus": { "border": "1px solid #c8a24a" } }
+  },
+  "modal": {
+    "background": { "frame": { "file": "images/panel.png", "slice": [24, 24, 24, 24], "border": [12, 12, 12, 12] } }
+  },
+  "settings.group": {
+    "background": { "frame": { "file": "images/panel.png", "slice": [24, 24, 24, 24], "border": [10, 10, 10, 10] } }
+  },
+  "settings.title": { "letterSpacing": "0.02em", "color": "#f3dc9a" },
+  "tooltip": { "border": "1px solid rgba(200, 162, 74, 0.45)" },
+  "splash.progress": { "background": { "color": "linear-gradient(90deg, #a8852f, #f3dc9a)" } }
+}
