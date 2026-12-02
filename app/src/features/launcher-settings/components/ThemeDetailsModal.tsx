@@ -78,11 +78,11 @@ export function ThemeDetailsModal({ theme, active, busy, onUse, onClose }: Theme
         </div>
       </ModalBody>
       <ModalFooter>
-        <button className="ghost-btn rounded-lg px-4 py-2 text-[13px] cursor-pointer" onClick={onClose}>
+        <button data-zf="button.secondary" className="ghost-btn rounded-lg px-4 py-2 text-[13px] cursor-pointer" onClick={onClose}>
           {t("common.cancel")}
         </button>
         <button
-          className="play-btn rounded-lg px-4 py-2 text-[13px] font-semibold disabled:opacity-40 cursor-pointer"
+          data-zf="button.primary" className="play-btn rounded-lg px-4 py-2 text-[13px] font-semibold disabled:opacity-40 cursor-pointer"
           onClick={onUse}
           disabled={active || busy || !theme.compatible || theme.error !== null}
         >
