@@ -29,13 +29,13 @@ export function ConfigConflictModal({ conflict, onResolve }: ConfigConflictModal
 
         <div className="mt-6 flex items-center justify-end gap-2">
           <button
-            className={`ghost-btn rounded-[7px] px-4 py-2 text-[13px] cursor-pointer ${applyFirst ? "" : "ring-1 ring-(--primary)"}`}
+            data-zf="button.secondary" className={`ghost-btn rounded-[7px] px-4 py-2 text-[13px] cursor-pointer ${applyFirst ? "" : "ring-1 ring-(--primary)"}`}
             onClick={() => onResolve("pull")}
           >
             {t("common.configConflict.useGame")}
           </button>
           <button
-            className="play-btn rounded-[7px] px-4 py-2 text-[13px] font-semibold cursor-pointer"
+            data-zf="button.primary" className="play-btn rounded-[7px] px-4 py-2 text-[13px] font-semibold cursor-pointer"
             onClick={() => onResolve("apply")}
           >
             {t("common.configConflict.useSaved")}
