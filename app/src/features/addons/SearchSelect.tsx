@@ -81,7 +81,7 @@ export function SearchSelect({ value, options, onChange, searchPlaceholder, empt
         <div className="select-menu max-h-80!" style={skin ? frameStyle(skin.frame) : undefined}>
           <div className="sticky top-0 z-10 bg-(--bg-elevated) pb-1">
             <input
-              className="field-input w-full"
+              data-zf="input" className="field-input w-full"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
