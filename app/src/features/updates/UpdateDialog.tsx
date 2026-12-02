@@ -95,14 +95,14 @@ export function UpdateDialog({ update, onClose }: UpdateDialogProps) {
       </ModalBody>
       <ModalFooter>
         <button
-          className="ghost-btn rounded-lg px-4 py-2 text-[13px] disabled:opacity-40 cursor-pointer"
+          data-zf="button.secondary" className="ghost-btn rounded-lg px-4 py-2 text-[13px] disabled:opacity-40 cursor-pointer"
           onClick={onClose}
           disabled={installing}
         >
           {t("update.later")}
         </button>
         <button
-          className="play-btn rounded-lg px-4 py-2 text-[13px] font-semibold disabled:opacity-40 cursor-pointer"
+          data-zf="button.primary" className="play-btn rounded-lg px-4 py-2 text-[13px] font-semibold disabled:opacity-40 cursor-pointer"
           onClick={() => void install()}
           disabled={installing}
         >
