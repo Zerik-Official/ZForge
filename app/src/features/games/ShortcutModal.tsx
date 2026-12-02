@@ -175,11 +175,11 @@ export function ShortcutModal({ game, onClose }: ShortcutModalProps) {
         {error ? <span className="text-[12.5px] text-(--danger)">{error}</span> : null}
       </ModalBody>
       <ModalFooter>
-        <button className="ghost-btn rounded-[7px] px-4 py-2 text-[13px] cursor-pointer" onClick={onClose}>
+        <button data-zf="button.secondary" className="ghost-btn rounded-[7px] px-4 py-2 text-[13px] cursor-pointer" onClick={onClose}>
           {created ? t("common.close") : t("common.cancel")}
         </button>
         <button
-          className="play-btn flex items-center gap-2 rounded-[7px] px-4 py-2 text-[13px] font-semibold disabled:opacity-50 cursor-pointer"
+          data-zf="button.primary" className="play-btn flex items-center gap-2 rounded-[7px] px-4 py-2 text-[13px] font-semibold disabled:opacity-50 cursor-pointer"
           onClick={() => void create()}
           disabled={busy || game === null}
         >
