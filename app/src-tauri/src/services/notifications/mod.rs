@@ -16,13 +16,17 @@ pub mod focus;
 pub mod strings;
 pub mod toast;
 
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
 use std::time::{Duration, Instant};
 
-use tauri::{AppHandle, Manager, Runtime};
+use serde::Deserialize;
+use tauri::{AppHandle, Emitter, Manager, Runtime};
 use tokio::sync::broadcast::error::RecvError;
 use tokio::sync::{mpsc, watch};
 
 use crate::domain::app_config::NotificationSettings;
+use crate::events;
 use crate::paths::AppPaths;
 use crate::services::notifications::strings::{NotificationStrings, NotificationText};
 use crate::services::notifications::toast::{Activation, POWERSHELL_APP_ID, Toast, ToastButton};
@@ -70,6 +74,48 @@ pub struct ToastSpec {
     pub code: Option<CodeBox>,
     /// Tag to remove the toast later.
     pub tag: Option<String>,
+    /// Kind of notification (see
+    /// [`NOTIFICATION_KINDS`](crate::domain::theme_style::NOTIFICATION_KINDS)).
+    pub kind: &'static str,
+    /// Show it without the Windows sound.
+    pub silent: bool,
+}
+
+/// What the active theme changes in the notifications.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct NotificationTheme {
+    /// Absolute paths of images by notification kind; they replace the portrait.
+    pub images: BTreeMap<String, String>,
+    /// Absolute paths of portraits by race and gender, such as `4-1`.
+    pub portraits: BTreeMap<String, String>,
+    /// Kinds the theme plays its own sound for, so Windows stays silent.
+    pub silent: BTreeSet<String>,
+    /// The theme plays its own sound for every notification.
+    pub silent_all: bool,
+}
+
+impl NotificationTheme {
+    /// Keep only images inside the themes folder, so a page cannot point the
+    /// notifications at any file of the computer.
+    fn within(mut self, themes_dir: &Path) -> Self {
+        let inside = |path: &String| {
+            Path::new(path)
+                .canonicalize()
+                .is_ok_and(|resolved| resolved.starts_with(themes_dir) && resolved.is_file())
+        };
+        self.images.retain(|_, path| inside(path));
+        self.portraits.retain(|_, path| inside(path));
+        self
+    }
+
+    fn is_silent(&self, kind: &str) -> bool {
+        self.silent_all || self.silent.contains(kind)
+    }
+}
+
+fn file_url(path: &Path) -> String {
+    format!("file:///{}", path.display().to_string().replace('\\', "/"))
 }
 
 /// A text box and button that send a login code with `client.submitAuthCode`.
@@ -109,6 +155,7 @@ enum ToastAnswer {
 struct NotificationState {
     settings: NotificationSettings,
     strings: Option<NotificationStrings>,
+    theme: NotificationTheme,
 }
 
 /// Handle to the running notification service.
@@ -123,6 +170,7 @@ impl NotificationService {
         let (state, state_changes) = watch::channel(NotificationState {
             settings,
             strings: None,
+            theme: NotificationTheme::default(),
         });
         let service = Self { state };
 
@@ -162,6 +210,7 @@ impl NotificationService {
 
         let app_id = app_id(&app);
         tauri::async_runtime::spawn(follow_auth_challenges(
+            app.clone(),
             session.subscribe(),
             state_changes.clone(),
             app_id.clone(),
@@ -204,18 +253,34 @@ impl NotificationService {
                 let Some(mut spec) = build(&event, &current.settings, strings) else {
                     continue;
                 };
-                if let (Some(player), Some(paths)) = (event.player(), app.try_state::<AppPaths>()) {
-                    spec.image = resources::toast_portrait(
-                        &paths.resources_dir(),
-                        player.race,
-                        player.gender,
-                    )
-                    .map(|path| {
-                        format!("file:///{}", path.display().to_string().replace('\\', "/"))
+                let theme = &current.theme;
+                let player = event.player();
+                spec.image = theme
+                    .images
+                    .get(spec.kind)
+                    .or_else(|| {
+                        player.and_then(|player| {
+                            theme
+                                .portraits
+                                .get(&format!("{}-{}", player.race, player.gender))
+                        })
+                    })
+                    .map(|path| file_url(Path::new(path)))
+                    .or_else(|| {
+                        let (player, paths) = (player?, app.try_state::<AppPaths>()?);
+                        resources::toast_portrait(
+                            &paths.resources_dir(),
+                            player.race,
+                            player.gender,
+                        )
+                        .map(|path| file_url(&path))
                     });
-                }
+                spec.silent = theme.is_silent(spec.kind);
                 if current.settings.only_when_unfocused && game_in_foreground(&app) {
                     continue;
+                }
+                if let Err(error) = app.emit(events::NOTIFICATION_SHOWN, spec.kind) {
+                    tracing::debug!(%error, "Could not report the shown notification");
                 }
                 let app_id = app_id.clone();
                 let answers = answers.clone();
@@ -234,6 +299,16 @@ impl NotificationService {
         });
     }
 
+    /// Use the images and sounds of the active theme; empty for the built-in one.
+    pub fn set_theme(&self, theme: NotificationTheme, themes_dir: &Path) {
+        let theme = theme.within(themes_dir);
+        self.state.send_if_modified(|state| {
+            let changed = state.theme != theme;
+            state.theme = theme;
+            changed
+        });
+    }
+
     /// Use new translated texts.
     pub fn set_strings(&self, strings: NotificationStrings) {
         self.state.send_if_modified(|state| {
@@ -246,7 +321,8 @@ impl NotificationService {
 
 /// Show a toast while the login server waits for a code, and remove it once the
 /// code dialog closes.
-async fn follow_auth_challenges(
+async fn follow_auth_challenges<R: Runtime>(
+    app: AppHandle<R>,
     mut snapshots: watch::Receiver<SessionSnapshot>,
     state: watch::Receiver<NotificationState>,
     app_id: String,
@@ -264,9 +340,18 @@ async fn follow_auth_challenges(
                     }
                 });
             }
-            let strings = state.borrow().strings.clone();
-            if let (Some(challenge), Some(strings)) = (challenge, strings) {
-                let spec = auth_toast(&challenge, &strings);
+            let current = state.borrow().clone();
+            if let (Some(challenge), Some(strings)) = (challenge, current.strings.as_ref()) {
+                let mut spec = auth_toast(&challenge, strings);
+                spec.image = current
+                    .theme
+                    .images
+                    .get(spec.kind)
+                    .map(|path| file_url(Path::new(path)));
+                spec.silent = current.theme.is_silent(spec.kind);
+                if let Err(error) = app.emit(events::NOTIFICATION_SHOWN, spec.kind) {
+                    tracing::debug!(%error, "Could not report the shown notification");
+                }
                 let app_id = app_id.clone();
                 let answers = answers.clone();
                 tauri::async_runtime::spawn_blocking(move || show(&spec, &app_id, answers));
@@ -299,6 +384,8 @@ fn auth_toast(challenge: &AuthChallenge, strings: &NotificationStrings) -> Toast
             button: strings.auth_code_send.clone(),
         }),
         tag: Some(AUTH_CODE_TAG.to_owned()),
+        kind: if matrix { "auth_matrix" } else { "auth_code" },
+        silent: false,
     }
 }
 
@@ -351,6 +438,7 @@ fn show(spec: &ToastSpec, app_id: &str, answers: mpsc::UnboundedSender<ToastAnsw
         buttons,
         image: spec.image.clone(),
         tag: spec.tag.clone(),
+        silent: spec.silent,
     };
     let line_id = spec.reply.as_ref().and_then(|reply| reply.line_id);
     let opens_launcher = spec.tag.as_deref() == Some(AUTH_CODE_TAG);
@@ -452,6 +540,27 @@ fn shorten(value: &str, max: usize) -> String {
     }
 }
 
+/// Kind of notification of an event, as themes name it; `None` for events that are
+/// never notified.
+pub fn notification_kind(event: &SocialEvent) -> Option<&'static str> {
+    Some(match event {
+        SocialEvent::FriendOnline(_) => "friend_online",
+        SocialEvent::FriendOffline(_) => "friend_offline",
+        SocialEvent::Whisper(_) => "whisper",
+        SocialEvent::InviteReceived(_) => "invite",
+        SocialEvent::SummonRequested(_) => "summon",
+        SocialEvent::ProposalShown(_) => "proposal",
+        SocialEvent::TradeRequested(_) => "trade",
+        SocialEvent::TradeOpened(_) => "trade_opened",
+        SocialEvent::DuelRequested(_) => "duel",
+        SocialEvent::BattlefieldReady(ready) if ready.arena => "arena",
+        SocialEvent::BattlefieldReady(_) => "battleground",
+        SocialEvent::ReadyCheckStarted(_) => "ready_check",
+        SocialEvent::ReadyCheckExpiring(_) => "ready_check_expiring",
+        _ => return None,
+    })
+}
+
 /// The toast for an event, or `None` when the user disabled it or it needs none.
 pub fn build(
     event: &SocialEvent,
@@ -461,6 +570,7 @@ pub fn build(
     if !settings.enabled {
         return None;
     }
+    let kind = notification_kind(event)?;
     let answer = |accept: GameAction, decline: GameAction| {
         vec![
             (strings.accept.clone(), accept),
@@ -611,6 +721,8 @@ pub fn build(
         image: None,
         code: None,
         tag,
+        kind,
+        silent: false,
     })
 }
 
@@ -669,6 +781,8 @@ mod tests {
                 image: None,
                 code: None,
                 tag: None,
+                kind: "invite",
+                silent: false,
             })
         );
 
@@ -870,6 +984,41 @@ mod tests {
         assert_eq!(parse_action_id("lua.execute"), None);
         assert_eq!(parse_action_id("group.acceptInvite:1"), None);
         assert_eq!(parse_action_id("readyCheck.confirm:2"), None);
+    }
+
+    #[test]
+    fn names_notification_kinds_and_keeps_theme_images_inside_the_themes_folder()
+    -> std::io::Result<()> {
+        let check = SocialEvent::ReadyCheckStarted(ReadyCheckEvent::default());
+        assert_eq!(notification_kind(&check), Some("ready_check"));
+        assert_eq!(notification_kind(&SocialEvent::ReadyCheckClosed), None);
+        let arena = SocialEvent::BattlefieldReady(BattlefieldEvent {
+            arena: true,
+            ..BattlefieldEvent::default()
+        });
+        assert_eq!(notification_kind(&arena), Some("arena"));
+
+        let dir = tempfile::tempdir()?;
+        let themes = dir.path().join("themes");
+        std::fs::create_dir_all(themes.join("forge"))?;
+        let inside = themes.join("forge").join("whisper.png");
+        let outside = dir.path().join("elsewhere.png");
+        std::fs::write(&inside, b"png")?;
+        std::fs::write(&outside, b"png")?;
+        let theme = NotificationTheme {
+            images: BTreeMap::from([
+                ("whisper".to_owned(), inside.display().to_string()),
+                ("invite".to_owned(), outside.display().to_string()),
+            ]),
+            silent: BTreeSet::from(["whisper".to_owned()]),
+            ..NotificationTheme::default()
+        }
+        .within(&themes.canonicalize()?);
+        assert!(theme.images.contains_key("whisper"));
+        assert!(!theme.images.contains_key("invite"));
+        assert!(theme.is_silent("whisper"));
+        assert!(!theme.is_silent("invite"));
+        Ok(())
     }
 
     #[test]
