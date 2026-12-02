@@ -1,17 +1,26 @@
 //! Installable launcher themes: the `theme.json` format.
 //!
-//! A theme is a folder with a `theme.json` and the images and fonts it
+//! A theme is a folder with a `theme.json` and the images, fonts and sounds it
 //! references by relative path. It can recolor the launcher, load fonts,
 //! skin the shared controls with images and lay out settings categories like
-//! the game panels. Every part is optional.
+//! the game panels. Version 2 themes can also style every named element of the
+//! interface, react to events with sounds and animations, override texts and add
+//! a sanitized `theme.css`; their parts can be split into `tokens.json`,
+//! `elements.json`, `events.json`, `icons.json`, `texts.json`, `controls.json`,
+//! `layouts.json` and `boot.json`. Every part is optional.
 
 use std::collections::BTreeMap;
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-/// Current version of the `theme.json` format.
-pub const THEME_SCHEMA_VERSION: u32 = 1;
+use crate::domain::theme_style::{ElementStyle, ThemeHooks, ThemeIcons};
+
+/// Newest version of the `theme.json` format; version 1 themes are still read.
+pub const THEME_SCHEMA_VERSION: u32 = 2;
+
+/// Oldest version of the `theme.json` format the launcher reads.
+pub const MIN_THEME_SCHEMA_VERSION: u32 = 1;
 
 /// Identifier of the built-in theme, which has no folder.
 pub const BUILT_IN_THEME_ID: &str = "dark";
@@ -223,7 +232,7 @@ pub struct ThemeLayout {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ThemeManifest {
-    /// Format version; must be [`THEME_SCHEMA_VERSION`].
+    /// Format version, from [`MIN_THEME_SCHEMA_VERSION`] to [`THEME_SCHEMA_VERSION`].
     pub schema_version: u32,
     /// Folder name: lowercase letters, digits, `-` and `_`.
     pub id: String,
@@ -266,6 +275,28 @@ pub struct ThemeManifest {
     /// Files of the boot animation; the launcher monolith is used for the missing ones.
     #[serde(default)]
     pub boot: ThemeBoot,
+    /// Size, radius and shadow tokens by name (see
+    /// [`SIZE_TOKENS`](crate::domain::theme_style::SIZE_TOKENS)); version 2.
+    #[serde(default)]
+    pub tokens: BTreeMap<String, String>,
+    /// Style of the named elements of the interface; version 2.
+    #[serde(default)]
+    pub elements: BTreeMap<String, ElementStyle>,
+    /// Hooks run when events happen; version 2.
+    #[serde(default)]
+    pub events: ThemeHooks,
+    /// Texts that replace the launcher ones, by language and translation key; version 2.
+    #[serde(default)]
+    pub texts: BTreeMap<String, BTreeMap<String, String>>,
+    /// Class icons, portraits and notification images; version 2.
+    #[serde(default)]
+    pub icons: ThemeIcons,
+    /// Sanitized contents of `theme.css`; read from the file, never from the manifest.
+    #[serde(default, skip_deserializing)]
+    pub css: Option<String>,
+    /// Absolute path of each file `theme.css` references, by the relative path written in it.
+    #[serde(default, skip_deserializing)]
+    pub css_files: BTreeMap<String, String>,
 }
 
 /// Files that replace parts of the boot animation monolith.
@@ -319,6 +350,18 @@ pub enum ThemeProblem {
     UnsupportedFile,
     /// A BLP image could not be read or converted.
     BlpUnreadable,
+    /// A size, radius or shadow token is unknown or its value is not allowed.
+    Token,
+    /// An element name is unknown or one of its properties is not allowed.
+    Element,
+    /// A hook names an unknown element, variant or event value, or has no single action.
+    Hook,
+    /// A text override has an unknown language or key, or is too long.
+    Text,
+    /// An icon has an unknown class, race, gender or notification kind.
+    Icon,
+    /// `theme.css` has a rule or value that is not allowed.
+    Css,
     /// The zip has no `theme.json` at its root or in a single top folder.
     ArchiveMissingManifest,
     /// The zip has too many files.
