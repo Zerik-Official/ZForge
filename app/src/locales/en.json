@@ -229,6 +229,12 @@
             "standard": "The rune ring that fills with the boot. Light and works on any computer.",
             "monolith": "A floating rune monolith in 3D whose runes light up with the boot. Needs graphics acceleration."
           }
+        },
+        "sounds": {
+          "title": "Theme sounds",
+          "volume": "Volume",
+          "description": "Volume of the sounds and ambience music of the active theme. At 0 nothing plays.",
+          "off": "Off"
         }
       },
       "sdk": {
