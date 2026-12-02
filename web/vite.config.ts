@@ -38,8 +38,8 @@ function docRoute(lang: string, slug: string): string {
 }
 
 /**
- * Writes `dist/sitemap.xml` with the home, the releases and every documentation page found in
- * `docs/<lang>`, linking each page to its translation with `hreflang`.
+ * Writes `dist/sitemap.xml` with the home, the releases, the theme editor and every documentation
+ * page found in `docs/<lang>`, linking each page to its translation with `hreflang`.
  *
  * @returns The Vite plugin that writes the sitemap after the bundle.
  */
@@ -56,6 +56,7 @@ function sitemap(): Plugin {
       const entries = [
         `  <url><loc>${SITE_URL}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
         `  <url><loc>${SITE_URL}/releases</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
+        `  <url><loc>${SITE_URL}/theme-editor</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
       ];
       for (const slug of slugs) {
         const alternates = DOC_LANGS.map(
