@@ -38,4 +38,4 @@ The documentation is available in English and Spanish.
 | [Desarrollo](es/development.md) | Compilar desde el código, comprobaciones, CI y releases |
 | [Glosario](es/glossary.md) | Términos del juego, del launcher y del SDK |
 
-Release notes live in [`releases/`](releases/), one file per tag, and the example theme in [`themes/example`](themes/example/theme.json).
+Release notes live in [`releases/`](releases/), one file per tag, and the example themes in [`themes/forge`](themes/forge/theme.json) (version 2, with textures, sounds and hooks) and [`themes/example`](themes/example/theme.json) (version 1).
