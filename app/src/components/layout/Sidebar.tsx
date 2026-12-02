@@ -93,12 +93,14 @@ export function Sidebar({ view, settingsTab, width, onSelect, onSelectSettings, 
 
   return (
     <aside
+      data-zf="sidebar"
       className={`flex h-full shrink-0 flex-col border-r border-(--border) bg-(--bg-soft) transition-[width] duration-200 ease-out ${
         collapsed ? "w-16" : "w-58"
       }`}
     >
       <div
         data-tauri-drag-region
+        data-zf="sidebar.brand"
         className={`flex h-14 shrink-0 items-center select-none ${collapsed ? "justify-center px-0" : "gap-2.5 pr-3 pl-5"}`}
       >
         <Sigil size={24} strokeWidth={7} className="pointer-events-none shrink-0 text-(--primary)" />
@@ -130,6 +132,8 @@ export function Sidebar({ view, settingsTab, width, onSelect, onSelectSettings, 
             item.label,
             <button
               key={item.key}
+              data-zf="sidebar.item"
+              data-selected={view === item.key}
               className={`${itemBase} ${rowSize} text-[13.5px] font-medium ${itemState(view === item.key)}`}
               aria-current={view === item.key ? "page" : undefined}
               aria-label={collapsed ? item.label : undefined}
@@ -150,6 +154,8 @@ export function Sidebar({ view, settingsTab, width, onSelect, onSelectSettings, 
             {withTooltip(
               t("launcher.sidebar.settings"),
               <button
+                data-zf="sidebar.item"
+                data-selected={settingsOpen}
                 className={`${itemBase} ${rowSize} text-[13.5px] font-medium ${itemState(settingsOpen)}`}
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
@@ -171,6 +177,8 @@ export function Sidebar({ view, settingsTab, width, onSelect, onSelectSettings, 
                     <button
                       key={tab}
                       role="menuitem"
+                      data-zf="sidebar.subitem"
+                      data-selected={current}
                       className={`flex h-8 items-center rounded-md px-2.5 text-left text-[13px] transition-colors cursor-pointer ${
                         current ? "bg-(--bg-hover) text-(--text)" : "text-(--muted) hover:bg-(--bg-hover) hover:text-(--text-soft)"
                       }`}
@@ -189,6 +197,8 @@ export function Sidebar({ view, settingsTab, width, onSelect, onSelectSettings, 
         ) : (
           <>
             <button
+              data-zf="sidebar.item"
+              data-selected={settingsOpen}
               className={`${itemBase} ${rowSize} text-[13.5px] font-medium ${
                 settingsOpen ? "text-(--text)" : "text-(--muted) hover:bg-(--bg-card) hover:text-(--text-soft)"
               }`}
@@ -215,6 +225,8 @@ export function Sidebar({ view, settingsTab, width, onSelect, onSelectSettings, 
                   return (
                     <button
                       key={tab}
+                      data-zf="sidebar.subitem"
+                      data-selected={current}
                       className={`${itemBase} h-8 w-full pr-2.5 pl-10 text-[13px] ${itemState(current)}`}
                       aria-current={current ? "page" : undefined}
                       onClick={() => onSelectSettings(tab)}
@@ -242,7 +254,7 @@ export function Sidebar({ view, settingsTab, width, onSelect, onSelectSettings, 
         ) : null}
 
         {statusGame ? (
-          <div className={`flex items-center border-t border-(--border) pt-3.5 pb-4 ${collapsed ? "justify-center px-0" : "gap-3 px-4"}`}>
+          <div data-zf="sidebar.game" className={`flex items-center border-t border-(--border) pt-3.5 pb-4 ${collapsed ? "justify-center px-0" : "gap-3 px-4"}`}>
             {withTooltip(
               `${statusGame.name}: ${statusText}`,
               <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-(--border-strong) bg-(--bg-elevated)">
