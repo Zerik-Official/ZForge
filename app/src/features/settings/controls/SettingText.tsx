@@ -14,7 +14,7 @@ export function SettingText({ setting, value, onChange, disabled }: SettingTextP
     <div className={`flex flex-col gap-1.5 ${disabled ? "opacity-40 pointer-events-none" : ""}`}>
       <label className="field-label">{t(setting.label)}</label>
       <input
-        className="field-input"
+        data-zf="input" className="field-input"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={setting.placeholder ? t(setting.placeholder) : undefined}
