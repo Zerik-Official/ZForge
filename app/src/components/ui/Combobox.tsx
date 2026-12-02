@@ -79,7 +79,7 @@ export function Combobox<T = unknown>({ value, onChange, options, onSelect, plac
   return (
     <div className="select-root" ref={rootRef}>
       <input
-        className="field-input w-full cursor-text"
+        data-zf="input" className="field-input w-full cursor-text"
         value={value}
         onChange={(event) => {
           onChange(event.target.value);
