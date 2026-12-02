@@ -56,6 +56,8 @@ pub struct AppConfig {
     pub boot_style: BootStyle,
     /// Detail of the 3D boot screen with the built-in theme.
     pub boot_quality: BootQuality,
+    /// Volume of the sounds of the active theme, from 0 (silent) to 100.
+    pub theme_volume: u8,
 }
 
 /// Which boot screen is shown.
@@ -253,6 +255,8 @@ pub struct AppConfigPatch {
     pub boot_quality: Option<BootQuality>,
     /// New boot screen.
     pub boot_style: Option<BootStyle>,
+    /// New volume of the theme sounds, from 0 to 100.
+    pub theme_volume: Option<u8>,
 }
 
 /// Mark a field as present (including an explicit `null`).
@@ -327,6 +331,9 @@ impl AppConfig {
         if let Some(boot_quality) = patch.boot_quality {
             self.boot_quality = boot_quality;
         }
+        if let Some(theme_volume) = patch.theme_volume {
+            self.theme_volume = theme_volume.min(100);
+        }
         if let Some(boot_style) = patch.boot_style {
             self.boot_style = boot_style;
         }
@@ -362,6 +369,7 @@ impl Default for AppConfig {
             addon_audit: true,
             boot_style: BootStyle::Standard,
             boot_quality: BootQuality::Medium,
+            theme_volume: 60,
         }
     }
 }
