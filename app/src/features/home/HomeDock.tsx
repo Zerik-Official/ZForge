@@ -43,13 +43,15 @@ export function HomeDock({ dock, activeId, onSelect, onReorder }: HomeDockProps)
   if (dock.length < 2) return null;
 
   return (
-    <div className="ml-auto flex items-center gap-2" role="list">
+    <div data-zf="home.dock" className="ml-auto flex items-center gap-2" role="list">
       {dock.map((game) => {
         const active = game.id === activeId;
         return (
           <TooltipSimple key={game.id} content={game.name} side="top" align="center">
             <button
               role="listitem"
+              data-zf="home.dock.item"
+              data-selected={active}
               draggable={canReorder}
               onDragStart={(event) => handleDragStart(event, game.id)}
               onDragOver={handleDragOver}
