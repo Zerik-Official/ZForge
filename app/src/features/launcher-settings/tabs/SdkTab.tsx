@@ -101,7 +101,7 @@ export function SdkTab() {
       description={t("launcher.settings.sdk.description")}
       actions={
         <button
-          className="ghost-btn flex items-center gap-2 rounded-[7px] px-3 py-2 text-[13px] font-medium cursor-pointer"
+          data-zf="button.secondary" className="ghost-btn flex items-center gap-2 rounded-[7px] px-3 py-2 text-[13px] font-medium cursor-pointer"
           onClick={() => setShowInfo(true)}
         >
           <i className="fa-solid fa-circle-info text-[12px]" />
@@ -138,7 +138,7 @@ export function SdkTab() {
             </div>
             {action && !installing ? (
               <button
-                className="play-btn flex shrink-0 items-center gap-2 rounded-[7px] px-4 py-2 text-[13px] font-semibold cursor-pointer"
+                data-zf="button.primary" className="play-btn flex shrink-0 items-center gap-2 rounded-[7px] px-4 py-2 text-[13px] font-semibold cursor-pointer"
                 onClick={() => void handleInstall()}
               >
                 <i className={`fa-solid ${action.icon} text-[12px]`} />
@@ -187,14 +187,14 @@ export function SdkTab() {
                 <>
                   {status.integrity.state === "mismatch" ? (
                     <button
-                      className="ghost-btn rounded-[7px] px-3 py-1.5 text-[12.5px] cursor-pointer"
+                      data-zf="button.secondary" className="ghost-btn rounded-[7px] px-3 py-1.5 text-[12.5px] cursor-pointer"
                       onClick={() => void sdkApi.trustSdk().then(refreshStatus)}
                     >
                       {t("launcher.settings.sdk.integrity.trust")}
                     </button>
                   ) : null}
                   <button
-                    className="play-btn rounded-[7px] px-3 py-1.5 text-[12.5px] font-semibold disabled:opacity-40 cursor-pointer"
+                    data-zf="button.primary" className="play-btn rounded-[7px] px-3 py-1.5 text-[12.5px] font-semibold disabled:opacity-40 cursor-pointer"
                     onClick={() => void handleInstall()}
                     disabled={installing}
                   >
