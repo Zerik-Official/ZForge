@@ -271,7 +271,7 @@ export function AddGameModal({ open, initial, onClose }: AddGameModalProps) {
             <label className="field-label" htmlFor="add-game-name">{t("addGame.name")}</label>
             <input
               id="add-game-name"
-              className="field-input"
+              data-zf="input" className="field-input"
               value={form.name}
               onChange={(event) => setForm((prev) => ({ ...prev, name: event.target.value }))}
               placeholder={t("addGame.namePlaceholder")}
@@ -283,14 +283,14 @@ export function AddGameModal({ open, initial, onClose }: AddGameModalProps) {
             <div className="flex items-center gap-2">
               <TooltipSimple content={form.exePath || t("addGame.selectExe")} side="top" align="center" sideOffset={6}>
                 <input
-                  className="field-input min-w-0 flex-1 truncate cursor-pointer"
+                  data-zf="input" className="field-input min-w-0 flex-1 truncate cursor-pointer"
                   value={form.exePath ? fileName(form.exePath) : ""}
                   readOnly
                   onClick={pickExe}
                   placeholder={t("addGame.selectExe")}
                 />
               </TooltipSimple>
-              <button className="ghost-btn shrink-0 rounded-lg px-3 py-2 text-[12px] cursor-pointer" onClick={pickExe}>
+              <button data-zf="button.secondary" className="ghost-btn shrink-0 rounded-lg px-3 py-2 text-[12px] cursor-pointer" onClick={pickExe}>
                 <i className="fa-solid fa-folder-open mr-1.5" />
                 {t("common.search")}
               </button>
@@ -333,11 +333,11 @@ export function AddGameModal({ open, initial, onClose }: AddGameModalProps) {
         </div>
 
         <ModalFooter>
-          <button className="ghost-btn rounded-lg px-4 py-2 text-[13px] cursor-pointer" onClick={onClose}>
+          <button data-zf="button.secondary" className="ghost-btn rounded-lg px-4 py-2 text-[13px] cursor-pointer" onClick={onClose}>
             {t("common.cancel")}
           </button>
           <button
-            className="play-btn rounded-lg px-4 py-2 text-[13px] font-semibold disabled:opacity-40 cursor-pointer"
+            data-zf="button.primary" className="play-btn rounded-lg px-4 py-2 text-[13px] font-semibold disabled:opacity-40 cursor-pointer"
             onClick={handleSave}
             disabled={busy || !form.name.trim() || !form.exePath.trim()}
           >
