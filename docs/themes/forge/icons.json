@@ -1,0 +1,7 @@
+{
+  "notifications": {
+    "whisper": "images/whisper.png",
+    "ready_check": "images/ready-check.png",
+    "ready_check_expiring": "images/ready-check.png"
+  }
+}
