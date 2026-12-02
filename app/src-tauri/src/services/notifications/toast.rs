@@ -49,6 +49,8 @@ pub struct Toast {
     pub image: Option<String>,
     /// Tag to remove the toast later with [`remove`].
     pub tag: Option<String>,
+    /// Show it without the Windows sound, because the theme plays its own.
+    pub silent: bool,
 }
 
 /// What the user did on a toast.
@@ -138,6 +140,12 @@ impl Toast {
             toast.AppendChild(&actions)?;
         }
 
+        if self.silent {
+            let audio = document.CreateElement(&HSTRING::from("audio"))?;
+            set(&audio, "silent", "true")?;
+            toast.AppendChild(&audio)?;
+        }
+
         document.AppendChild(&toast)?;
         Ok(document)
     }
@@ -193,6 +201,7 @@ mod tests {
                 uses_input: true,
             }],
             tag: None,
+            silent: false,
         };
         let xml = toast.document()?.GetXml()?.to_string();
         assert!(xml.contains("Thrall &lt;whispers&gt;"));
@@ -209,6 +218,15 @@ mod tests {
         let xml = plain.document()?.GetXml()?.to_string();
         assert!(xml.contains(r#"scenario="reminder""#));
         assert!(!xml.contains("<actions"));
+        assert!(!xml.contains("<audio"));
+
+        let silent = Toast {
+            title: "Title".to_owned(),
+            silent: true,
+            ..Toast::default()
+        };
+        let xml = silent.document()?.GetXml()?.to_string();
+        assert!(xml.contains(r#"<audio silent="true"/>"#));
         Ok(())
     }
 }
