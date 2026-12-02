@@ -127,7 +127,7 @@ export function AccountModal({ open, account, servers, onClose, onSaved }: Accou
         <div className="flex flex-col gap-1.5">
           <label className="field-label">{t("launcher.settings.accounts.username")}</label>
           <input
-            className="field-input"
+            data-zf="input" className="field-input"
             value={form.username}
             autoComplete="off"
             spellCheck={false}
@@ -138,7 +138,7 @@ export function AccountModal({ open, account, servers, onClose, onSaved }: Accou
           <label className="field-label">{t("launcher.settings.accounts.password")}</label>
           <div className="relative">
             <input
-              className="field-input pr-10"
+              data-zf="input" className="field-input pr-10"
               type={showPassword ? "text" : "password"}
               value={password}
               autoComplete="new-password"
@@ -161,7 +161,7 @@ export function AccountModal({ open, account, servers, onClose, onSaved }: Accou
         <div className="flex flex-col gap-1.5">
           <label className="field-label">{t("launcher.settings.accounts.label")}</label>
           <input
-            className="field-input"
+            data-zf="input" className="field-input"
             value={form.label}
             onChange={(event) => field("label")(event.target.value)}
             placeholder={t("launcher.settings.accounts.labelPlaceholder")}
@@ -188,11 +188,11 @@ export function AccountModal({ open, account, servers, onClose, onSaved }: Accou
         {error ? <span className="text-[12px] text-(--danger)">{error}</span> : null}
       </ModalBody>
       <ModalFooter>
-        <button className="ghost-btn rounded-lg px-4 py-2 text-[13px] cursor-pointer" onClick={onClose}>
+        <button data-zf="button.secondary" className="ghost-btn rounded-lg px-4 py-2 text-[13px] cursor-pointer" onClick={onClose}>
           {t("common.cancel")}
         </button>
         <button
-          className="play-btn rounded-lg px-4 py-2 text-[13px] font-semibold disabled:opacity-40 cursor-pointer"
+          data-zf="button.primary" className="play-btn rounded-lg px-4 py-2 text-[13px] font-semibold disabled:opacity-40 cursor-pointer"
           onClick={() => void handleSave()}
           disabled={!canSave}
         >

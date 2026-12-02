@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 2,
+  "id": "forge",
+  "name": "Forge",
+  "author": "Zerik",
+  "version": "1.0.0",
+  "description": "Bronze buttons, stone frames and a leather sidebar, with sounds, ready check chimes and a forge ambience in the settings."
+}

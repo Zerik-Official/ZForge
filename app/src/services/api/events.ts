@@ -14,6 +14,7 @@ const EVENTS = {
   accountsChanged: "accounts://changed",
   capabilitiesChanged: "capabilities://changed",
   shortcutAction: "shortcut://action",
+  notificationShown: "notification://shown",
 } as const;
 
 export function onBootProgress(handler: (step: BootProgress) => void): Promise<UnlistenFn> {
@@ -38,6 +39,11 @@ export function onSessionChanged(handler: (session: SessionSnapshot) => void): P
 
 export function onCapabilitiesChanged(handler: () => void): Promise<UnlistenFn> {
   return listen(EVENTS.capabilitiesChanged, () => handler());
+}
+
+/** A Windows notification about the game was shown; the payload is its kind, such as `whisper`. */
+export function onNotificationShown(handler: (kind: string) => void): Promise<UnlistenFn> {
+  return listen<string>(EVENTS.notificationShown, (event) => handler(event.payload));
 }
 
 export function onAccountsChanged(handler: () => void): Promise<UnlistenFn> {

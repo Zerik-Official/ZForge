@@ -126,7 +126,7 @@ export function SdkInfoModal({ open, onClose }: SdkInfoModalProps) {
       </div>
 
       <div className="flex shrink-0 items-center justify-end gap-2 border-t border-(--border) px-6 py-4">
-        <button className="ghost-btn rounded-lg px-4 py-2 text-[13px] cursor-pointer" onClick={onClose}>
+        <button data-zf="button.secondary" className="ghost-btn rounded-lg px-4 py-2 text-[13px] cursor-pointer" onClick={onClose}>
           {t("common.cancel") !== "Cancel" ? t("common.cancel") : "Close"}
         </button>
       </div>

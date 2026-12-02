@@ -52,10 +52,12 @@ export function Modal({
 
   return createPortal(
     <div
+      data-zf="modal.overlay"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-6 animate-[fadeIn_0.16s_ease_both]"
       onClick={closeOnBackdropClick ? onClose : undefined}
     >
       <div
+        data-zf="modal"
         className={`flex flex-col overflow-hidden rounded-(--radius-lg) border border-(--border-strong) bg-(--bg-card) shadow-(--shadow-lg) animate-[popIn_0.18s_ease-out_both] ${className}`}
         onClick={(event) => event.stopPropagation()}
       >
@@ -83,7 +85,7 @@ interface ModalHeaderProps {
 /** Standard modal header featuring an icon badge, title, optional subtitle, and close button. */
 export function ModalHeader({ icon, title, subtitle, onClose }: ModalHeaderProps) {
   return (
-    <div className="flex shrink-0 items-center justify-between border-b border-(--border) px-6 py-4">
+    <div data-zf="modal.header" className="flex shrink-0 items-center justify-between border-b border-(--border) px-6 py-4">
       <div className="flex items-center gap-3">
         <div className="flex h-9 w-9 items-center justify-center rounded-[7px] bg-(--bg-elevated)">
           <i className={`${icon} text-[14px] text-(--primary)`} />
@@ -119,7 +121,7 @@ interface ModalBodyProps {
  */
 export function ModalBody({ children, className = "" }: ModalBodyProps) {
   return (
-    <div className={`flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-5 will-change-transform ${className}`}>
+    <div data-zf="modal.body" className={`flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-5 will-change-transform ${className}`}>
       {children}
     </div>
   );
@@ -136,7 +138,7 @@ interface ModalFooterProps {
 /** Right-aligned action button container pinned to the bottom of the modal. */
 export function ModalFooter({ children }: ModalFooterProps) {
   return (
-    <div className="flex shrink-0 items-center justify-end gap-2 border-t border-(--border) px-6 py-4">
+    <div data-zf="modal.footer" className="flex shrink-0 items-center justify-end gap-2 border-t border-(--border) px-6 py-4">
       {children}
     </div>
   );

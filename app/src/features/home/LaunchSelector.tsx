@@ -109,6 +109,7 @@ export function LaunchSelector({
   return (
     <div className="relative" ref={rootRef}>
       <button
+        data-zf="home.account"
         disabled={disabled}
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
@@ -171,7 +172,7 @@ export function LaunchSelector({
                 <label className="field-label">{t("home.launch.character")}</label>
                 {characters.length >= SEARCH_FROM ? (
                   <input
-                    className="field-input"
+                    data-zf="input" className="field-input"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     placeholder={t("home.launch.searchCharacter")}

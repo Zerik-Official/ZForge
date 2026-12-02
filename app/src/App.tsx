@@ -16,6 +16,8 @@ import { useThemeStore } from "@/store/themeStore";
 import { api, assetsApi } from "@/services/api";
 import { setResourcesDir } from "@/utils/asset";
 import { setLocale, type Locale } from "@/locales/i18n";
+import { onNotificationShown, subscribe } from "@/services/api/events";
+import { emitThemeEvent, setThemeVolume } from "@/utils/themeHooks";
 
 export default function App() {
   const { conflicts, push: pushConflicts, resolve } = useConfigConflict();
@@ -33,6 +35,14 @@ export default function App() {
 
   /** True once the splash fade-out transition ends. */
   const [splashGone, setSplashGone] = useState(false);
+
+  useEffect(() => subscribe(onNotificationShown((kind) => emitThemeEvent("notification", kind))), []);
+  useEffect(() => {
+    if (splashGone) emitThemeEvent("boot");
+  }, [splashGone]);
+  useEffect(() => {
+    if (update && splashGone) emitThemeEvent("update", update.version);
+  }, [update, splashGone]);
   const handleSplashDone = useCallback(() => setSplashGone(true), []);
 
   /** Language gate — null until we know if the user has chosen one. */
@@ -52,6 +62,7 @@ export default function App() {
         if (cancelled) return;
         setResourcesDir(resourcesDir);
 
+        setThemeVolume(config.theme_volume ?? 60);
         const lang = config.language as Locale | null;
         if (lang === "en" || lang === "es") {
           setLocale(lang);

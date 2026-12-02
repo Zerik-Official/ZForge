@@ -3,22 +3,33 @@
 //!
 //! Themes live in `<app_data_dir>/themes/<id>/theme.json`. Users can drop a
 //! folder there or import a zip that has `theme.json` at its root or inside a
-//! single top folder.
+//! single top folder. Version 2 themes may split their parts into `tokens.json`,
+//! `elements.json`, `events.json`, `icons.json`, `texts.json`, `controls.json`,
+//! `layouts.json`, `boot.json` and `theme.css` next to the manifest.
 
+use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
 
 use image::ImageFormat;
 use semver::{Version, VersionReq};
+use serde::Deserialize;
+use serde::de::DeserializeOwned;
 use uuid::Uuid;
 use wow_blp::convert::blp_to_image;
 use wow_blp::parser::load_blp;
 
 use crate::domain::theme::{
-    BUILT_IN_THEME_ID, COLOR_TOKENS, THEME_SCHEMA_VERSION, ThemeError, ThemeLayout, ThemeManifest,
-    ThemeProblem, ThemeSummary,
+    BUILT_IN_THEME_ID, COLOR_TOKENS, MIN_THEME_SCHEMA_VERSION, THEME_SCHEMA_VERSION, ThemeBoot,
+    ThemeControls, ThemeError, ThemeFont, ThemeLayout, ThemeManifest, ThemeProblem, ThemeSummary,
+    ThemeTypography,
+};
+use crate::domain::theme_style::{
+    ELEMENT_NAMES, ElementLook, ElementStyle, HookAction, NOTIFICATION_KINDS, SIZE_TOKENS,
+    ThemeEvent, ThemeHooks, ThemeIcons,
 };
 use crate::error::{AppError, AppResult};
+use crate::services::theme_css;
 
 /// Name of the manifest inside a theme folder.
 pub const MANIFEST_FILE: &str = "theme.json";
@@ -29,8 +40,22 @@ const MAX_ARCHIVE_BYTES: u64 = 64 * 1024 * 1024;
 /// Most entries a theme zip may have.
 const MAX_ARCHIVE_ENTRIES: usize = 2000;
 
-/// Largest `theme.json` the launcher reads.
+/// Largest `theme.json`, or other part of a theme, the launcher reads.
 const MAX_MANIFEST_BYTES: u64 = 512 * 1024;
+
+/// Largest `theme.css` the launcher reads.
+const MAX_CSS_BYTES: u64 = 256 * 1024;
+
+/// File with the custom stylesheet of a version 2 theme.
+const CSS_FILE: &str = "theme.css";
+
+/// Languages a theme may override texts for.
+const TEXT_LANGUAGES: &[&str] = &["en", "es"];
+
+/// Longest text override, in characters.
+const MAX_TEXT_CHARS: usize = 500;
+
+const SOUND_EXTENSIONS: &[&str] = &["ogg", "mp3", "wav"];
 
 const IMAGE_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "webp", "gif", "blp"];
 
@@ -82,6 +107,183 @@ fn valid_number(value: f64) -> bool {
     value.is_finite() && (0.0..=10_000.0).contains(&value)
 }
 
+/// A CSS value a theme may set: no `url()`, no escapes and nothing that ends the
+/// declaration or the rule.
+fn valid_css_value(value: &str) -> bool {
+    let lower = value.to_ascii_lowercase();
+    !value.trim().is_empty()
+        && value.len() <= 200
+        && !lower.contains("url")
+        && !lower.contains("expression")
+        && value.chars().all(|character| {
+            character.is_ascii_alphanumeric() || " #(),.%-+_/*".contains(character)
+        })
+}
+
+/// A name such as a variant, an animation or an event value.
+fn valid_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 64
+        && name
+            .chars()
+            .all(|character| character.is_ascii_alphanumeric() || "-_.".contains(character))
+}
+
+fn validate_look(element: &str, look: &ElementLook) -> AppResult<()> {
+    for (property, value) in look.css_values() {
+        if !valid_css_value(value) {
+            return Err(invalid(
+                ThemeProblem::Element,
+                format!("{element}.{property}"),
+            ));
+        }
+    }
+    if let Some(family) = look.font_family.as_deref()
+        && !valid_family(family)
+    {
+        return Err(invalid(
+            ThemeProblem::Element,
+            format!("{element}.fontFamily"),
+        ));
+    }
+    let frame = look
+        .background
+        .as_ref()
+        .and_then(|background| background.frame.as_ref());
+    if let Some(frame) = frame {
+        let numbers = frame.slice.iter().chain(frame.border.iter().flatten());
+        if !numbers.copied().all(valid_number) {
+            return Err(invalid(
+                ThemeProblem::Element,
+                format!("{element}.background.frame"),
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn validate_elements(elements: &BTreeMap<String, ElementStyle>) -> AppResult<()> {
+    for (name, style) in elements {
+        if !ELEMENT_NAMES.contains(&name.as_str()) {
+            return Err(invalid(ThemeProblem::Element, name.clone()));
+        }
+        if let Some(variant) = style.variants.keys().find(|variant| !valid_name(variant)) {
+            return Err(invalid(ThemeProblem::Element, format!("{name}.{variant}")));
+        }
+        for look in style.looks() {
+            validate_look(name, look)?;
+        }
+    }
+    Ok(())
+}
+
+fn validate_action(
+    index: usize,
+    action: &HookAction,
+    elements: &BTreeMap<String, ElementStyle>,
+) -> AppResult<()> {
+    let hook = |detail: &str| invalid(ThemeProblem::Hook, format!("{index}: {detail}"));
+    let count = [
+        action.sound.is_some(),
+        action.stop_sounds,
+        action.animate.is_some(),
+        action.variant.is_some(),
+    ]
+    .into_iter()
+    .filter(|set| *set)
+    .count();
+    if count != 1 {
+        return Err(hook("one action per entry"));
+    }
+    if let Some(sound) = &action.sound
+        && !(sound.volume.is_finite() && (0.0..=1.0).contains(&sound.volume))
+    {
+        return Err(hook("volume"));
+    }
+    if let Some(animate) = &action.animate
+        && (!ELEMENT_NAMES.contains(&animate.target.as_str())
+            || !valid_name(&animate.animation)
+            || !valid_number(animate.duration))
+    {
+        return Err(hook(&animate.target));
+    }
+    if let Some(variant) = &action.variant {
+        let known = elements
+            .get(&variant.target)
+            .is_some_and(|style| style.variants.contains_key(&variant.variant));
+        if !known || !variant.duration.is_none_or(valid_number) {
+            return Err(hook(&format!("{}.{}", variant.target, variant.variant)));
+        }
+    }
+    Ok(())
+}
+
+fn validate_hooks(hooks: &ThemeHooks, elements: &BTreeMap<String, ElementStyle>) -> AppResult<()> {
+    for (index, rule) in hooks.on.iter().enumerate() {
+        let targeted = matches!(
+            rule.event,
+            ThemeEvent::Click | ThemeEvent::Hover | ThemeEvent::Focus
+        );
+        let target_ok = match rule.target.as_deref() {
+            Some(target) => targeted && ELEMENT_NAMES.contains(&target),
+            None => !targeted,
+        };
+        let value_ok = rule.value.as_deref().is_none_or(valid_name);
+        if !target_ok || !value_ok || rule.actions.is_empty() {
+            return Err(invalid(ThemeProblem::Hook, index.to_string()));
+        }
+        for action in &rule.actions {
+            validate_action(index, action, elements)?;
+        }
+    }
+    for (view, ambience) in &hooks.ambience {
+        let volume_ok = ambience.volume.is_finite() && (0.0..=1.0).contains(&ambience.volume);
+        if !valid_name(view) || !volume_ok || !valid_number(ambience.fade) {
+            return Err(invalid(ThemeProblem::Hook, view.clone()));
+        }
+    }
+    Ok(())
+}
+
+fn validate_icons(icons: &ThemeIcons) -> AppResult<()> {
+    let class_ok = |key: &str| key.parse::<u8>().is_ok_and(|id| (1..=12).contains(&id));
+    let portrait_ok = |key: &str| {
+        key.split_once('-').is_some_and(|(race, gender)| {
+            race.parse::<u8>().is_ok_and(|id| (1..=32).contains(&id))
+                && (gender == "0" || gender == "1")
+        })
+    };
+    let invalid_key = icons
+        .classes
+        .keys()
+        .find(|key| !class_ok(key))
+        .or_else(|| icons.portraits.keys().find(|key| !portrait_ok(key)))
+        .or_else(|| {
+            icons
+                .notifications
+                .keys()
+                .find(|key| !NOTIFICATION_KINDS.contains(&key.as_str()))
+        });
+    match invalid_key {
+        Some(key) => Err(invalid(ThemeProblem::Icon, key.clone())),
+        None => Ok(()),
+    }
+}
+
+fn validate_texts(texts: &BTreeMap<String, BTreeMap<String, String>>) -> AppResult<()> {
+    for (language, entries) in texts {
+        if !TEXT_LANGUAGES.contains(&language.as_str()) {
+            return Err(invalid(ThemeProblem::Text, language.clone()));
+        }
+        for (key, value) in entries {
+            if !valid_name(key) || value.chars().count() > MAX_TEXT_CHARS {
+                return Err(invalid(ThemeProblem::Text, format!("{language}.{key}")));
+            }
+        }
+    }
+    Ok(())
+}
+
 fn validate_layout(category: &str, layout: &ThemeLayout) -> AppResult<()> {
     let sizes_ok = valid_number(layout.width)
         && valid_number(layout.height)
@@ -120,7 +322,7 @@ fn validate_layout(category: &str, layout: &ThemeLayout) -> AppResult<()> {
 ///
 /// Returns [`AppError::ThemeInvalid`] naming the first problem found.
 pub fn validate_manifest(manifest: &ThemeManifest) -> AppResult<()> {
-    if manifest.schema_version != THEME_SCHEMA_VERSION {
+    if !(MIN_THEME_SCHEMA_VERSION..=THEME_SCHEMA_VERSION).contains(&manifest.schema_version) {
         return Err(invalid(
             ThemeProblem::SchemaVersion,
             manifest.schema_version.to_string(),
@@ -153,6 +355,25 @@ pub fn validate_manifest(manifest: &ThemeManifest) -> AppResult<()> {
     }
     if let Some(requires) = &manifest.requires {
         parse_requirement(requires)?;
+    }
+    for (token, value) in &manifest.tokens {
+        if !SIZE_TOKENS.contains(&token.as_str()) || !valid_css_value(value) {
+            return Err(invalid(ThemeProblem::Token, token.clone()));
+        }
+    }
+    validate_elements(&manifest.elements)?;
+    validate_hooks(&manifest.events, &manifest.elements)?;
+    validate_texts(&manifest.texts)?;
+    validate_icons(&manifest.icons)?;
+    for (index, rule) in manifest.events.on.iter().enumerate() {
+        if rule.event == ThemeEvent::Notification
+            && rule
+                .value
+                .as_deref()
+                .is_some_and(|kind| !NOTIFICATION_KINDS.contains(&kind))
+        {
+            return Err(invalid(ThemeProblem::Hook, index.to_string()));
+        }
     }
     Ok(())
 }
@@ -266,6 +487,103 @@ fn resolve_file(root: &Path, relative: &str, allowed: &[&str]) -> AppResult<Path
     Ok(candidate)
 }
 
+/// Contents of `tokens.json`.
+#[derive(Debug, Default, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+struct TokensFile {
+    colors: BTreeMap<String, String>,
+    sizes: BTreeMap<String, String>,
+    fonts: Vec<ThemeFont>,
+    typography: Option<ThemeTypography>,
+}
+
+/// Read an optional JSON part of a theme; `None` when the file does not exist.
+fn read_part<T: DeserializeOwned>(root: &Path, file: &str) -> AppResult<Option<T>> {
+    let path = root.join(file);
+    let Ok(metadata) = fs::metadata(&path) else {
+        return Ok(None);
+    };
+    if metadata.len() > MAX_MANIFEST_BYTES {
+        return Err(invalid(ThemeProblem::ManifestTooLarge, file));
+    }
+    serde_json::from_slice(&fs::read(&path)?)
+        .map(Some)
+        .map_err(|error| {
+            invalid(
+                ThemeProblem::ManifestSyntax,
+                format!("{file} {}:{}", error.line(), error.column()),
+            )
+        })
+}
+
+/// Merge the parts of a version 2 theme kept in their own files into the manifest.
+fn merge_parts(root: &Path, manifest: &mut ThemeManifest) -> AppResult<()> {
+    if let Some(tokens) = read_part::<TokensFile>(root, "tokens.json")? {
+        manifest.colors.extend(tokens.colors);
+        manifest.tokens.extend(tokens.sizes);
+        manifest.fonts.extend(tokens.fonts);
+        if let Some(typography) = tokens.typography {
+            manifest.typography = typography;
+        }
+    }
+    if let Some(elements) = read_part::<BTreeMap<String, ElementStyle>>(root, "elements.json")? {
+        manifest.elements.extend(elements);
+    }
+    if let Some(events) = read_part::<ThemeHooks>(root, "events.json")? {
+        manifest.events = events;
+    }
+    if let Some(texts) =
+        read_part::<BTreeMap<String, BTreeMap<String, String>>>(root, "texts.json")?
+    {
+        for (language, entries) in texts {
+            manifest.texts.entry(language).or_default().extend(entries);
+        }
+    }
+    if let Some(controls) = read_part::<ThemeControls>(root, "controls.json")? {
+        manifest.controls = controls;
+    }
+    if let Some(layouts) = read_part::<BTreeMap<String, ThemeLayout>>(root, "layouts.json")? {
+        manifest.layouts.extend(layouts);
+    }
+    if let Some(icons) = read_part::<ThemeIcons>(root, "icons.json")? {
+        manifest.icons.classes.extend(icons.classes);
+        manifest.icons.portraits.extend(icons.portraits);
+        manifest.icons.notifications.extend(icons.notifications);
+    }
+    if let Some(boot) = read_part::<ThemeBoot>(root, "boot.json")? {
+        manifest.boot = boot;
+    }
+    Ok(())
+}
+
+/// Read and check `theme.css`, resolving the files it references.
+fn load_css(root: &Path, manifest: &mut ThemeManifest) -> AppResult<()> {
+    let path = root.join(CSS_FILE);
+    let Ok(metadata) = fs::metadata(&path) else {
+        return Ok(());
+    };
+    if metadata.len() > MAX_CSS_BYTES {
+        return Err(invalid(ThemeProblem::Css, "too large"));
+    }
+    let safe = theme_css::sanitize(&fs::read_to_string(&path)?)
+        .map_err(|rejection| invalid(ThemeProblem::Css, rejection.0))?;
+    let css_extensions: Vec<&str> = IMAGE_EXTENSIONS
+        .iter()
+        .chain(FONT_EXTENSIONS)
+        .copied()
+        .collect();
+    for relative in safe.files {
+        let resolved = if has_extension(Path::new(&relative), &["blp"]) {
+            resolve_image(root, &relative)?
+        } else {
+            resolve_file(root, &relative, &css_extensions)?
+        };
+        manifest.css_files.insert(relative, display_path(&resolved));
+    }
+    manifest.css = Some(safe.text);
+    Ok(())
+}
+
 /// Read and fully validate the theme in a folder, with its file paths made absolute.
 ///
 /// # Errors
@@ -288,7 +606,13 @@ pub fn load(folder: &Path) -> AppResult<ThemeManifest> {
                 format!("{}:{}", error.line(), error.column()),
             )
         })?;
+    if manifest.schema_version >= 2 {
+        merge_parts(&root, &mut manifest)?;
+    }
     validate_manifest(&manifest)?;
+    if manifest.schema_version >= 2 {
+        load_css(&root, &mut manifest)?;
+    }
     if manifest.icon.is_none() {
         manifest.icon = find_icon(&root);
     }
@@ -300,6 +624,19 @@ pub fn load(folder: &Path) -> AppResult<ThemeManifest> {
     }
     for file in manifest.image_files_mut() {
         *file = display_path(&resolve_image(&root, file)?);
+    }
+    for style in manifest.elements.values_mut() {
+        for look in style.looks_mut() {
+            for file in look.image_files_mut() {
+                *file = display_path(&resolve_image(&root, file)?);
+            }
+        }
+    }
+    for file in manifest.icons.image_files_mut() {
+        *file = display_path(&resolve_image(&root, file)?);
+    }
+    for file in manifest.events.sound_files_mut() {
+        *file = display_path(&resolve_file(&root, file, SOUND_EXTENSIONS)?);
     }
     Ok(manifest)
 }
@@ -687,6 +1024,187 @@ mod tests {
             Some(root.join(CACHE_DIR).join("img_preview_blp.png"))
         );
         assert!(preview.is_some_and(|path| image::open(path).is_ok()));
+        Ok(())
+    }
+
+    fn write_v2_theme(folder: &Path) -> AppResult<()> {
+        fs::create_dir_all(folder.join("images"))?;
+        fs::create_dir_all(folder.join("sounds"))?;
+        fs::write(
+            folder.join(MANIFEST_FILE),
+            r#"{ "schemaVersion": 2, "id": "forge", "name": "Forge" }"#,
+        )?;
+        fs::write(
+            folder.join("tokens.json"),
+            r##"{ "colors": { "primary": "#c8a24a" }, "sizes": { "radius": "4px" } }"##,
+        )?;
+        fs::write(
+            folder.join("elements.json"),
+            r##"{
+                "home.play": {
+                    "background": { "frame": { "file": "images/play.png", "slice": [8, 16, 8, 16] } },
+                    "color": "#fff3d0",
+                    "states": { "hover": { "filter": "brightness(1.15)" } },
+                    "variants": { "glow": { "shadow": "0 0 24px #c8a24a" } }
+                },
+                "home.logo": { "image": { "file": "images/logo.png" } }
+            }"##,
+        )?;
+        fs::write(
+            folder.join("events.json"),
+            r#"{
+                "on": [
+                    { "event": "click", "target": "home.play", "do": [{ "sound": { "file": "sounds/play.ogg", "volume": 0.8 } }] },
+                    { "event": "session", "value": "in_world", "do": [{ "variant": { "target": "home.play", "variant": "glow", "duration": 2000 } }] },
+                    { "event": "notification", "value": "whisper", "do": [{ "sound": { "file": "sounds/play.ogg" } }] }
+                ],
+                "ambience": { "home": { "file": "sounds/home.ogg", "volume": 0.3, "fade": 800 } }
+            }"#,
+        )?;
+        fs::write(
+            folder.join("icons.json"),
+            r#"{ "classes": { "1": "images/logo.png" }, "portraits": { "4-1": "images/logo.png" }, "notifications": { "whisper": "images/logo.png" } }"#,
+        )?;
+        fs::write(
+            folder.join("texts.json"),
+            r#"{ "es": { "session.phase.idle": "Entrar" } }"#,
+        )?;
+        fs::write(
+            folder.join(CSS_FILE),
+            r#"[data-zf="home.play"] { background-image: url("images/play.png"); }"#,
+        )?;
+        for image in ["images/play.png", "images/logo.png"] {
+            fs::write(folder.join(image), PNG)?;
+        }
+        for sound in ["sounds/play.ogg", "sounds/home.ogg"] {
+            fs::write(folder.join(sound), b"OggS")?;
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn loads_version_2_themes_split_into_files() -> AppResult<()> {
+        let dir = tempfile::tempdir()?;
+        let folder = dir.path().join("forge");
+        write_v2_theme(&folder)?;
+        let manifest = load(&folder)?;
+        let root = PathBuf::from(display_path(&folder.canonicalize()?));
+        assert_eq!(
+            manifest.colors.get("primary").map(String::as_str),
+            Some("#c8a24a")
+        );
+        assert_eq!(
+            manifest.tokens.get("radius").map(String::as_str),
+            Some("4px")
+        );
+        let frame = manifest
+            .elements
+            .get("home.play")
+            .and_then(|style| style.look.background.as_ref())
+            .and_then(|background| background.frame.as_ref())
+            .map(|frame| PathBuf::from(&frame.file));
+        assert_eq!(frame, Some(root.join("images").join("play.png")));
+        let sound = manifest
+            .events
+            .on
+            .first()
+            .and_then(|rule| rule.actions.first())
+            .and_then(|action| action.sound.as_ref())
+            .map(|sound| PathBuf::from(&sound.file));
+        assert_eq!(sound, Some(root.join("sounds").join("play.ogg")));
+        assert_eq!(
+            manifest
+                .texts
+                .get("es")
+                .and_then(|texts| texts.get("session.phase.idle"))
+                .map(String::as_str),
+            Some("Entrar")
+        );
+        assert!(
+            manifest
+                .css
+                .as_deref()
+                .is_some_and(|css| css.contains("home.play"))
+        );
+        assert_eq!(
+            manifest.icons.classes.get("1").map(PathBuf::from),
+            Some(root.join("images").join("logo.png"))
+        );
+        assert!(manifest.icons.notifications.contains_key("whisper"));
+        assert_eq!(
+            manifest.css_files.get("images/play.png").map(PathBuf::from),
+            Some(root.join("images").join("play.png"))
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn rejects_unsafe_version_2_parts() -> AppResult<()> {
+        let dir = tempfile::tempdir()?;
+        let folder = dir.path().join("forge");
+        write_v2_theme(&folder)?;
+        let elements = fs::read_to_string(folder.join("elements.json"))?;
+        let events = fs::read_to_string(folder.join("events.json"))?;
+        for (file, contents) in [
+            ("elements.json", elements.replace("home.logo", "body")),
+            (
+                "elements.json",
+                elements.replace("#fff3d0", "url(https://x.example/a.png)"),
+            ),
+            (
+                "elements.json",
+                elements.replace("brightness(1.15)", "red; } body { display: none"),
+            ),
+            (
+                "events.json",
+                events.replace(
+                    "\"target\": \"home.play\", \"do\"",
+                    "\"target\": \"nowhere\", \"do\"",
+                ),
+            ),
+            (
+                "events.json",
+                events.replace("\"variant\": \"glow\"", "\"variant\": \"missing\""),
+            ),
+            ("events.json", events.replace("0.8", "3")),
+            (CSS_FILE, "body { display: none }".to_owned()),
+            (
+                CSS_FILE,
+                "[data-zf=\"home\"] { background: url(https://x.example/a.png) }".to_owned(),
+            ),
+            ("texts.json", r#"{ "fr": { "a": "b" } }"#.to_owned()),
+            (
+                "icons.json",
+                r#"{ "classes": { "99": "images/logo.png" } }"#.to_owned(),
+            ),
+            (
+                "icons.json",
+                r#"{ "notifications": { "mail": "images/logo.png" } }"#.to_owned(),
+            ),
+            (
+                "events.json",
+                events.replace("\"value\": \"whisper\"", "\"value\": \"mail\""),
+            ),
+        ] {
+            write_v2_theme(&folder)?;
+            fs::write(folder.join(file), &contents)?;
+            assert!(
+                matches!(load(&folder), Err(AppError::ThemeInvalid(_))),
+                "accepted {file}: {contents}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn the_documented_version_2_example_theme_is_valid() -> AppResult<()> {
+        let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/themes/forge");
+        let manifest = load(&example)?;
+        assert_eq!(manifest.id, "forge");
+        assert!(manifest.elements.contains_key("home.play"));
+        assert!(manifest.icons.notifications.contains_key("ready_check"));
+        assert!(manifest.events.ambience.contains_key("settings"));
+        assert!(manifest.css.is_some());
         Ok(())
     }
 

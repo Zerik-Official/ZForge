@@ -133,9 +133,10 @@ export function HomeStage({ onGoGames }: HomeStageProps) {
   const dock = games.filter((game) => game.show_on_main);
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-(--bg)">
+    <div data-zf="home" className="relative h-full w-full overflow-hidden bg-(--bg)">
       <video
         key={active.bg_video}
+        data-zf="home.video"
         className="absolute inset-0 h-full w-full object-cover"
         src={toDisplaySrc(active.bg_video)}
         autoPlay
@@ -143,9 +144,11 @@ export function HomeStage({ onGoGames }: HomeStageProps) {
         loop
         playsInline
       />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--bg)_45%,transparent)_0%,transparent_26%,transparent_58%,color-mix(in_srgb,var(--bg)_75%,transparent)_84%,var(--bg)_100%),linear-gradient(90deg,color-mix(in_srgb,var(--bg)_50%,transparent)_0%,transparent_36%)]" />
+      <div data-zf="home.background" className="pointer-events-none absolute inset-0" />
+      <div data-zf="home.shade" className="absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--bg)_45%,transparent)_0%,transparent_26%,transparent_58%,color-mix(in_srgb,var(--bg)_75%,transparent)_84%,var(--bg)_100%),linear-gradient(90deg,color-mix(in_srgb,var(--bg)_50%,transparent)_0%,transparent_36%)]" />
 
       <img
+        data-zf="home.logo"
         src={toDisplaySrc(active.poster)}
         alt={active.name}
         className="absolute top-12 left-10 h-37.5 w-85 object-contain object-center drop-shadow-[0_10px_24px_rgba(0,0,0,0.6)]"
@@ -153,13 +156,13 @@ export function HomeStage({ onGoGames }: HomeStageProps) {
       />
 
       {errorText ? (
-        <div className="absolute right-12 bottom-25 flex max-w-100 items-start gap-2.5 rounded-(--radius) border border-(--danger)/30 bg-(--bg-elevated)/90 px-3.5 py-2.5 text-[12.5px] text-(--danger) backdrop-blur-md" role="alert">
+        <div data-zf="home.message" className="absolute right-12 bottom-25 flex max-w-100 items-start gap-2.5 rounded-(--radius) border border-(--danger)/30 bg-(--bg-elevated)/90 px-3.5 py-2.5 text-[12.5px] text-(--danger) backdrop-blur-md" role="alert">
           <i className="fa-solid fa-circle-exclamation mt-0.5 text-[12px]" />
           <span>{errorText}</span>
         </div>
       ) : null}
 
-      <div className="absolute inset-x-12 bottom-8 flex items-center gap-3">
+      <div data-zf="home.bar" className="absolute inset-x-12 bottom-8 flex items-center gap-3">
         <LaunchSelector
           accounts={accounts ?? []}
           choice={launchChoice}
@@ -169,6 +172,7 @@ export function HomeStage({ onGoGames }: HomeStageProps) {
           disabled={launching}
         />
         <button
+          data-zf="home.play"
           disabled={launching}
           onClick={handlePlay}
           className={`flex h-13 items-center gap-3 rounded-(--radius) bg-(--primary) px-9 text-[16px] font-[650] text-(--on-primary) transition-colors [font-stretch:118%] hover:bg-(--primary-hover) active:bg-(--primary-active) disabled:cursor-not-allowed disabled:opacity-75 ${launching ? "cursor-wait" : "cursor-pointer"}`}
@@ -178,6 +182,7 @@ export function HomeStage({ onGoGames }: HomeStageProps) {
         </button>
         <TooltipSimple content={t("common.gameSettings")} side="top" align="center">
           <button
+            data-zf="home.options"
             className="flex h-13 w-13 items-center justify-center rounded-(--radius) border border-(--border-strong) bg-(--bg-card)/90 text-(--text-soft) backdrop-blur-md transition-colors hover:bg-(--bg-elevated) hover:text-(--text) cursor-pointer"
             onClick={() => setSettingsOpen(true)}
             aria-label={t("common.gameSettings")}

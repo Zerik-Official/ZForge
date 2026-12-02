@@ -11,6 +11,7 @@ pub mod server;
 pub mod settings_schema;
 pub mod shortcut;
 pub mod theme;
+pub mod theme_style;
 
 use std::time::{SystemTime, UNIX_EPOCH};
 

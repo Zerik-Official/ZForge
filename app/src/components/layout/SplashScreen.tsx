@@ -140,6 +140,7 @@ export function SplashScreen({ step, bootDone, onDone, download = null }: Splash
   return (
     <div
       data-tauri-drag-region
+      data-zf="splash"
       className={`fixed inset-0 z-50 flex flex-col items-center justify-center gap-7 bg-(--bg) transition-opacity duration-500 ${
         hiding ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
@@ -154,11 +155,12 @@ export function SplashScreen({ step, bootDone, onDone, download = null }: Splash
       ) : null}
 
       <div className={`flex w-80 flex-col items-center gap-2.5 ${quality === "off" ? "" : "absolute bottom-16"}`}>
-        <p key={step.message} className="animate-[fadeIn_0.2s_ease_both] text-[13.5px] text-(--text-soft) [text-shadow:0_1px_8px_var(--bg)]">
+        <p key={step.message} data-zf="splash.message" className="animate-[fadeIn_0.2s_ease_both] text-[13.5px] text-(--text-soft) [text-shadow:0_1px_8px_var(--bg)]">
           {step.message}
         </p>
         <div className="relative h-0.75 w-full overflow-hidden rounded-full bg-(--border-strong)" aria-hidden="true">
           <div
+            data-zf="splash.progress"
             className="absolute inset-y-0 left-0 rounded-full bg-(--primary) shadow-[0_0_10px_var(--primary)] transition-[width] duration-500 ease-out"
             style={{ width: `${percent}%` }}
           />

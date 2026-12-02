@@ -8,6 +8,8 @@ import { LauncherSettingsView, type LauncherSettingsTab } from "@/features/launc
 import { t, useLocale } from "@/locales/i18n";
 import { systemApi } from "@/services/api";
 import { onShortcutAction, subscribe } from "@/services/api/events";
+import { useSession } from "@/hooks/useSession";
+import { emitThemeEvent } from "@/utils/themeHooks";
 import { useGamesStore } from "@/store/gamesStore";
 import { useLaunchRequestStore } from "@/store/launchRequestStore";
 import type { ShortcutAction } from "@/types/domains/system";
@@ -45,6 +47,15 @@ export function LauncherShell() {
   const [view, setView] = useState<View>("home");
   const [settingsTab, setSettingsTab] = useState<LauncherSettingsTab>("general");
   const [sidebar, setSidebar] = useState<SidebarState>(readSidebar);
+  const session = useSession();
+  const phase = session?.phase ?? null;
+
+  useEffect(() => {
+    emitThemeEvent("view", view === "settings" ? `settings.${settingsTab}` : view);
+  }, [view, settingsTab]);
+  useEffect(() => {
+    if (phase) emitThemeEvent("session", phase);
+  }, [phase]);
   // The sidebar is clipped only while it slides in or out, so the settings menu of the
   // collapsed rail can open beside it the rest of the time.
   const [sliding, setSliding] = useState(false);
@@ -100,7 +111,7 @@ export function LauncherShell() {
   }
 
   return (
-    <div className="flex h-full w-full overflow-hidden bg-(--bg) text-(--text)">
+    <div data-zf="window" className="flex h-full w-full overflow-hidden bg-(--bg) text-(--text)">
       {sidebar.hidden ? (
         <TooltipSimple content={`${t("launcher.sidebar.show")} (Ctrl+B)`} side="right" align="center">
           <button
@@ -139,7 +150,7 @@ export function LauncherShell() {
           />
         </div>
       </div>
-      <main className="relative min-w-0 flex-1 overflow-hidden">
+      <main data-zf="main" className="relative min-w-0 flex-1 overflow-hidden">
         <div
           data-tauri-drag-region
           className="window-drag-strip absolute inset-x-0 top-0 z-10 h-10"

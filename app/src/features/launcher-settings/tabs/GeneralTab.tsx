@@ -253,7 +253,7 @@ export function GeneralTab() {
           description={t("launcher.settings.general.licenseDescription")}
           control={
             <button
-              className="ghost-btn flex items-center gap-2 rounded-[7px] px-3 py-1.5 text-[12.5px] cursor-pointer"
+              data-zf="button.secondary" className="ghost-btn flex items-center gap-2 rounded-[7px] px-3 py-1.5 text-[12.5px] cursor-pointer"
               onClick={() => setLicenseOpen(true)}
             >
               <i className="fa-solid fa-scale-balanced text-[11px]" />

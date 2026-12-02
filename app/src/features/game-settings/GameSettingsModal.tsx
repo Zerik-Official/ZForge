@@ -221,7 +221,7 @@ export function GameSettingsModal({ open, game, onClose }: GameSettingsModalProp
                 <div className="flex flex-col gap-1.5">
                   <label className="field-label">{t("settings.launch.args")}</label>
                   <input
-                    className="field-input"
+                    data-zf="input" className="field-input"
                     value={settings.launch_args}
                     onChange={(e) => update("launch_args", e.target.value)}
                     placeholder="-console -windowed"
@@ -423,18 +423,18 @@ export function GameSettingsModal({ open, game, onClose }: GameSettingsModalProp
 
       <ModalFooter>
         {error && <span className="mr-auto text-[12px] text-(--danger)">{error}</span>}
-        <button className="ghost-btn rounded-lg px-4 py-2 text-[13px] cursor-pointer" onClick={onClose}>
+        <button data-zf="button.secondary" className="ghost-btn rounded-lg px-4 py-2 text-[13px] cursor-pointer" onClick={onClose}>
           {t("common.cancel")}
         </button>
         <button
-          className="ghost-btn rounded-lg px-4 py-2 text-[13px] cursor-pointer"
+          data-zf="button.secondary" className="ghost-btn rounded-lg px-4 py-2 text-[13px] cursor-pointer"
           onClick={() => handleSave(false)}
           disabled={busy || loading}
         >
           {t("common.save")}
         </button>
         <button
-          className="play-btn rounded-lg px-4 py-2 text-[13px] font-semibold disabled:opacity-40 cursor-pointer"
+          data-zf="button.primary" className="play-btn rounded-lg px-4 py-2 text-[13px] font-semibold disabled:opacity-40 cursor-pointer"
           onClick={() => handleSave(true)}
           disabled={busy || loading}
         >

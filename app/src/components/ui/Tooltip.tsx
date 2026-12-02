@@ -349,6 +349,7 @@ export const TooltipContent = forwardRef<HTMLDivElement, TooltipContentProps>(
         }}
         id={contentId}
         role="tooltip"
+        data-zf="tooltip"
         data-side={side}
         data-align={align}
         className={[

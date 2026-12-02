@@ -13,6 +13,8 @@ const dictionaries: Record<Locale, Record<string, unknown>> = {
 };
 
 let currentLocale: Locale = DEFAULT_LOCALE;
+let themeTexts: Partial<Record<Locale, Record<string, string>>> = {};
+let revision = 0;
 const listeners = new Set<() => void>();
 
 function notify(): void {
@@ -39,6 +41,16 @@ export function setLocale(locale: Locale): void {
 }
 
 /**
+ * Use the texts of the active theme over the launcher ones, by language and dotted key;
+ * `null` restores the launcher texts.
+ */
+export function setThemeTexts(texts: Partial<Record<Locale, Record<string, string>>> | null): void {
+  themeTexts = texts ?? {};
+  revision += 1;
+  notify();
+}
+
+/**
  * Subscribe to locale changes (for useSyncExternalStore).
  */
 function subscribe(callback: () => void): () => void {
@@ -46,8 +58,8 @@ function subscribe(callback: () => void): () => void {
   return () => listeners.delete(callback);
 }
 
-function getSnapshot(): Locale {
-  return currentLocale;
+function getSnapshot(): string {
+  return `${currentLocale}:${revision}`;
 }
 
 function getNested(obj: Record<string, unknown>, path: string): string | undefined {
@@ -77,7 +89,7 @@ function getNested(obj: Record<string, unknown>, path: string): string | undefin
  */
 export function t(key: string, vars?: Record<string, string | number>): string {
   const dict = dictionaries[currentLocale] ?? dictionaries[DEFAULT_LOCALE];
-  let value = getNested(dict, key);
+  let value = themeTexts[currentLocale]?.[key] ?? getNested(dict, key);
 
   if (value === undefined && currentLocale !== DEFAULT_LOCALE) {
     value = getNested(dictionaries[DEFAULT_LOCALE], key);
@@ -107,7 +119,8 @@ export function t(key: string, vars?: Record<string, string | number>): string {
  * ```
  */
 export function useLocale(): Locale {
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return currentLocale;
 }
 
 /**

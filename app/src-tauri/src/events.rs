@@ -24,3 +24,7 @@ pub const UPDATE_PROGRESS: &str = "update://progress";
 /// A game shortcut was opened while the launcher was running; payload:
 /// [`crate::domain::shortcut::ShortcutAction`].
 pub const SHORTCUT_ACTION: &str = "shortcut://action";
+
+/// A Windows notification about the game was shown; the payload is its kind
+/// (`whisper`, `ready_check`, ...). Themes can react to it.
+pub const NOTIFICATION_SHOWN: &str = "notification://shown";

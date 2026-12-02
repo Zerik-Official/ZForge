@@ -65,11 +65,11 @@ export function ConfirmDialog({
           </div>
         </div>
         <div className="flex items-center justify-end gap-2">
-          <button className="ghost-btn rounded-[7px] px-4 py-2 text-[13px] cursor-pointer" onClick={onCancel}>
+          <button data-zf="button.secondary" className="ghost-btn rounded-[7px] px-4 py-2 text-[13px] cursor-pointer" onClick={onCancel}>
             {cancelLabel}
           </button>
           <button
-            className={`rounded-[7px] px-4 py-2 text-[13px] font-semibold cursor-pointer ${
+            data-zf={destructive ? "button.danger" : "button.primary"} className={`rounded-[7px] px-4 py-2 text-[13px] font-semibold cursor-pointer ${
               destructive ? "bg-(--danger) text-(--on-primary) transition-[filter] hover:brightness-110" : "play-btn"
             }`}
             onClick={onConfirm}

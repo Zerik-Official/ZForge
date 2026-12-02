@@ -187,6 +187,7 @@ pub fn run() -> tauri::Result<()> {
             commands::updater::install_update,
             commands::updater::get_update_notes,
             commands::notifications::set_notification_strings,
+            commands::notifications::set_notification_theme,
             commands::settings::get_settings_schema,
             commands::settings::list_settings_versions,
             commands::settings::get_game_settings,

@@ -4,7 +4,19 @@
  * boot into `resources/characters`, so they show without an internet connection.
  */
 
-import { resourceSrc } from "@/utils/asset";
+import type { ThemeIcons } from "@/types/domains/theme";
+import { resourceSrc, toDisplaySrc } from "@/utils/asset";
+
+/** Class icons and portraits of the active theme, as absolute paths. */
+let themeIcons: Pick<ThemeIcons, "classes" | "portraits"> = { classes: {}, portraits: {} };
+
+/**
+ * Use the class icons and portraits of the active theme over the downloaded ones.
+ * @param icons Icons of the theme, or `null` for the built-in ones.
+ */
+export function setThemeCharacterIcons(icons: ThemeIcons | null): void {
+  themeIcons = { classes: icons?.classes ?? {}, portraits: icons?.portraits ?? {} };
+}
 
 /** Race ids that have a portrait. */
 const PORTRAIT_RACES = new Set([1, 2, 3, 4, 5, 6, 7, 8, 10, 11]);
@@ -38,6 +50,8 @@ export function unknownPortrait(): string {
  * @returns The address, or the unknown portrait when there is none for them.
  */
 export function portraitSrc(race: number, gender: number): string {
+  const themed = themeIcons.portraits[`${race}-${gender}`];
+  if (themed) return toDisplaySrc(themed);
   if (!PORTRAIT_RACES.has(race) || (gender !== 0 && gender !== 1)) return unknownPortrait();
   return resourceSrc(`characters/portraits/${race}-${gender}.webp`);
 }
@@ -48,6 +62,8 @@ export function portraitSrc(race: number, gender: number): string {
  * @returns The address, or null for an unknown class.
  */
 export function classIconSrc(classId: number): string | null {
+  const themed = themeIcons.classes[String(classId)];
+  if (themed) return toDisplaySrc(themed);
   return CLASS_IDS.has(classId) ? resourceSrc(`characters/classes/${classId}.jpg`) : null;
 }
 

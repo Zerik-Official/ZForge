@@ -44,7 +44,7 @@ export function GamesView() {
   }
 
   return (
-    <div className="flex h-full flex-col gap-6 overflow-y-auto px-12 pt-12 pb-10">
+    <div data-zf="games.page" className="flex h-full flex-col gap-6 overflow-y-auto px-12 pt-12 pb-10">
       <div className="flex items-center justify-between">
         <h1 className="text-[26px] leading-[1.15] font-[650] text-(--text)">{t("launcher.games.title")}</h1>
       </div>
