@@ -94,7 +94,7 @@ function AuthCodeDialog({ challenge }: AuthCodeDialogProps) {
           {matrix ? null : (
             <>
               <input
-                className="field-input text-center font-mono text-[18px] tracking-[0.35em] tabular-nums placeholder:font-sans placeholder:text-[13px] placeholder:tracking-normal"
+                data-zf="input" className="field-input text-center font-mono text-[18px] tracking-[0.35em] tabular-nums placeholder:font-sans placeholder:text-[13px] placeholder:tracking-normal"
                 value={code}
                 onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, range.max))}
                 placeholder={t("session.authCode.placeholder")}
@@ -116,14 +116,14 @@ function AuthCodeDialog({ challenge }: AuthCodeDialogProps) {
         </ModalBody>
         <ModalFooter>
           {matrix ? (
-            <button type="button" className="ghost-btn rounded-[7px] px-4 py-2 text-[13px] cursor-pointer" onClick={close}>
+            <button type="button" data-zf="button.secondary" className="ghost-btn rounded-[7px] px-4 py-2 text-[13px] cursor-pointer" onClick={close}>
               {t("session.authCode.close")}
             </button>
           ) : (
             <>
               <button
                 type="button"
-                className="ghost-btn mr-auto rounded-[7px] px-4 py-2 text-[13px] cursor-pointer"
+                data-zf="button.secondary" className="ghost-btn mr-auto rounded-[7px] px-4 py-2 text-[13px] cursor-pointer"
                 onClick={() => void cancel()}
                 disabled={busy}
               >
@@ -131,7 +131,7 @@ function AuthCodeDialog({ challenge }: AuthCodeDialogProps) {
               </button>
               <button
                 type="submit"
-                className="play-btn rounded-[7px] px-4 py-2 text-[13px] font-semibold cursor-pointer"
+                data-zf="button.primary" className="play-btn rounded-[7px] px-4 py-2 text-[13px] font-semibold cursor-pointer"
                 disabled={busy || code.length === 0}
               >
                 {busy ? t("session.authCode.sending") : t("session.authCode.send")}
