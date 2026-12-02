@@ -27,6 +27,8 @@ export interface AppConfig {
   addon_audit: boolean;
   /** Detail of the boot animation with the built-in theme. */
   boot_quality: BootQualitySetting;
+  /** Volume of the sounds of the active theme, from 0 (silent) to 100. */
+  theme_volume: number;
   /** Which boot screen is shown: the rune ring or the 3D rune monolith. */
   boot_style: BootStyle;
 }
