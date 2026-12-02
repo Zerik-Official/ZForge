@@ -230,7 +230,7 @@ export function AddonsView() {
   const dangerCount = Object.values(audit?.addons ?? {}).filter((report) => report.severity === "danger").length;
 
   return (
-    <div className="flex h-full flex-col gap-4 px-12 pt-12 pb-8">
+    <div data-zf="addons.page" className="flex h-full flex-col gap-4 px-12 pt-12 pb-8">
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-2.5">
           <h1 className="text-[26px] leading-[1.15] font-[650] text-(--text)">{t("launcher.addons.title")}</h1>
@@ -238,14 +238,14 @@ export function AddonsView() {
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <button
-            className="ghost-btn flex items-center gap-2 rounded-[7px] px-3 py-2 text-[13px] font-medium cursor-pointer"
+            data-zf="button.secondary" className="ghost-btn flex items-center gap-2 rounded-[7px] px-3 py-2 text-[13px] font-medium cursor-pointer"
             onClick={() => void openFolder()}
           >
             <i className="fa-solid fa-folder-open text-[12px]" />
             {t("launcher.addons.openFolder")}
           </button>
           <button
-            className="play-btn flex items-center gap-2 rounded-[7px] px-4 py-2 text-[13px] font-semibold disabled:opacity-50 cursor-pointer"
+            data-zf="button.primary" className="play-btn flex items-center gap-2 rounded-[7px] px-4 py-2 text-[13px] font-semibold disabled:opacity-50 cursor-pointer"
             onClick={() => void install()}
             disabled={busy}
           >
@@ -308,7 +308,7 @@ export function AddonsView() {
           description={t("launcher.addons.audit.summaryDescription")}
           action={
             <button
-              className="ghost-btn shrink-0 rounded-[7px] px-3 py-1.5 text-[12.5px] cursor-pointer"
+              data-zf="button.secondary" className="ghost-btn shrink-0 rounded-[7px] px-3 py-1.5 text-[12.5px] cursor-pointer"
               onClick={() => setFilter("problems")}
             >
               {t("launcher.addons.audit.show")}
@@ -323,7 +323,7 @@ export function AddonsView() {
 
       <div className="flex items-center gap-2">
         <input
-          className="field-input flex-1"
+          data-zf="input" className="field-input flex-1"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t("launcher.addons.search")}
@@ -376,7 +376,7 @@ export function AddonsView() {
           </div>
         ) : (
           visible.map((addon) => (
-            <div key={addon.folder} className="flex items-start gap-3 px-4.5 py-3">
+            <div key={addon.folder} data-zf="addons.row" className="flex items-start gap-3 px-4.5 py-3">
               <div className="min-w-0 flex-1">
                 <Checkbox
                   checked={addon.enabled}
