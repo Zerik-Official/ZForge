@@ -229,6 +229,12 @@
             "standard": "El anillo de runas que se llena con el arranque. Ligero y funciona en cualquier equipo.",
             "monolith": "Un monolito rúnico flotante en 3D cuyas runas se encienden con el arranque. Necesita aceleración gráfica."
           }
+        },
+        "sounds": {
+          "title": "Sonidos del tema",
+          "volume": "Volumen",
+          "description": "Volumen de los sonidos y la música de ambiente del tema activo. A 0 no suena nada.",
+          "off": "Off"
         }
       },
       "sdk": {
