@@ -4,6 +4,8 @@ Un tema cambia cómo se ve y cómo suena ZForge. Puede recolorear el launcher y 
 
 El launcher no incluye recursos del juego. Cada tema trae sus propias imágenes, fuentes y sonidos; las imágenes pueden ser las texturas `.blp` del propio juego.
 
+El [editor de temas](https://zerik-official.github.io/ZForge/theme-editor) de la web crea temas sin escribir JSON: elige cualquier parte de una vista previa del launcher, cambia su aspecto, añade imágenes, sonidos y hooks, y exporta un zip listo para importar. También abre zips de temas existentes.
+
 ## Instalar
 
 - **Importar**: Ajustes → Apariencia → *Importar .zip*. El zip debe tener `theme.json` en su raíz o dentro de una única carpeta superior. Un tema con el mismo `id` se reemplaza.

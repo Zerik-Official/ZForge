@@ -46,6 +46,11 @@ export function Header() {
                 {m.nav.releases}
               </NavLink>
             </li>
+            <li className="hidden lg:block">
+              <NavLink to="/theme-editor" className={navLink}>
+                {m.nav.editor}
+              </NavLink>
+            </li>
             <li>
               <NavLink to={`/docs/${lang}`} className={navLink}>
                 {m.nav.docs}

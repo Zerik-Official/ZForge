@@ -6,9 +6,11 @@ import { Home } from "@/pages/Home";
 import { NotFound } from "@/pages/NotFound";
 import { useLang } from "@/lib/i18n";
 
-// The docs and the releases render Markdown, so they load only when opened.
+// The docs and the releases render Markdown, and the theme editor is large, so they load only
+// when opened.
 const Docs = lazy(() => import("@/pages/Docs").then((module) => ({ default: module.Docs })));
 const Releases = lazy(() => import("@/pages/Releases").then((module) => ({ default: module.Releases })));
+const ThemeEditor = lazy(() => import("@/pages/ThemeEditor").then((module) => ({ default: module.ThemeEditor })));
 
 /**
  * Layout of the site: skip link, header, the page of the current route and footer. Each page
@@ -36,6 +38,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/releases" element={<Releases />} />
+            <Route path="/theme-editor" element={<ThemeEditor />} />
             <Route path="/docs" element={<Docs />} />
             <Route path="/docs/:lang" element={<Docs />} />
             <Route path="/docs/:lang/:slug" element={<Docs />} />
