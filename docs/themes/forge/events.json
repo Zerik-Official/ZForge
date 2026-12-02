@@ -1,0 +1,22 @@
+{
+  "on": [
+    {
+      "event": "click",
+      "target": "home.play",
+      "do": [
+        { "sound": { "file": "sounds/click.wav", "volume": 0.8 } },
+        { "variant": { "target": "home.play", "variant": "glow", "duration": 1200 } }
+      ]
+    },
+    { "event": "click", "target": "button.primary", "do": [{ "sound": { "file": "sounds/click.wav", "volume": 0.6 } }] },
+    { "event": "hover", "target": "sidebar.item", "do": [{ "sound": { "file": "sounds/hover.wav", "volume": 0.35 } }] },
+    { "event": "view", "value": "settings", "do": [{ "animate": { "target": "settings.title", "animation": "forge-rise", "duration": 450 } }] },
+    { "event": "session", "value": "in_world", "do": [{ "sound": { "file": "sounds/ready-check.wav", "volume": 0.5 } }] },
+    { "event": "notification", "value": "whisper", "do": [{ "sound": { "file": "sounds/whisper.wav", "volume": 0.7 } }] },
+    { "event": "notification", "value": "ready_check", "do": [{ "sound": { "file": "sounds/ready-check.wav", "volume": 0.8 } }] },
+    { "event": "notification", "value": "ready_check_expiring", "do": [{ "sound": { "file": "sounds/ready-check.wav", "volume": 1 } }] }
+  ],
+  "ambience": {
+    "settings": { "file": "sounds/ambience.wav", "volume": 0.35, "fade": 800 }
+  }
+}
